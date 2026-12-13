@@ -1,0 +1,9 @@
+# Keep Windows batch files with CRLF line endings; everything else LF.
+*.bat text eol=crlf
+*.cpp text eol=lf
+*.h   text eol=lf
+*.txt text eol=lf
+*.md  text eol=lf
+*.sh  text eol=lf
+# The CR LF test fixture must keep its Windows line endings exactly.
+tests/fixtures/crlf/*.txt -text

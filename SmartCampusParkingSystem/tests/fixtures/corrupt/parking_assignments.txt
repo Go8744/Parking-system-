@@ -1,0 +1,6 @@
+# TEST DATA
+# Format: AssignmentID|StudentID|PlateNumber|FloorNumber|ParkingType|ParkingID|EntryDate|EntryTime|ConfirmationDateTime|ReleaseDateTime|Status
+1|224000001|ABC1234|1|Standard|B01-F01-P07|01/09/2026|08:00|01/09/2026 08:04|-|Parked
+2|224000004|GHOST1|1|Standard|-|01/09/2026|08:20|-|-|Pending
+3|224000002|ACC111|9|Accessible|-|01/09/2026|08:30|-|-|Pending
+x|y|z

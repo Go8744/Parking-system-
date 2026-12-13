@@ -1,0 +1,31 @@
+
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+  Loading system data from folder: tests/results/work/TC-A06
+  Registered students  : 6
+  Parking spaces       : 250
+  Registered vehicles  : 0
+  Assignment records   : 0 (0 active)
+[OK] System data loaded.
+
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+                       STUDENT ACCESS
+------------------------------------------------------------
+  Simulation controls: [0] Shut down system   [M] Maintenance mode
+
+Enter your Student ID: [X] Invalid Student ID. It must contain exactly 9 digits.
+Enter your Student ID: [X] Invalid Student ID. It must contain exactly 9 digits.
+Enter your Student ID: [X] Invalid Student ID. It must contain exactly 9 digits.
+
+[X] Too many invalid attempts.
+                       Access Denied.
+                        Gate Closed.
+
+============================================================
+     System shut down. All changes were already saved.
+============================================================

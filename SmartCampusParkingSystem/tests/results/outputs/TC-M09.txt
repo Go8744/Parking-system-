@@ -1,0 +1,168 @@
+
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+  Loading system data from folder: tests/results/work/TC-M09
+  Registered students  : 6
+  Parking spaces       : 250
+  Registered vehicles  : 6
+  Assignment records   : 3 (2 active)
+[OK] System data loaded.
+
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+                       STUDENT ACCESS
+------------------------------------------------------------
+  Simulation controls: [0] Shut down system   [M] Maintenance mode
+
+Enter your Student ID: 
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+              MAINTENANCE MODE - AUTHORIZATION
+------------------------------------------------------------
+Enter maintenance key: [OK] Maintenance mode opened.
+
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+                      MAINTENANCE MODE
+------------------------------------------------------------
+  Technical tool for building records - not a student service.
+
+   1. Display Parking Spaces (all / available / occupied)
+   2. Add Parking Space
+   3. Update Parking Space Type
+   4. Delete Parking Space
+   5. View Assignment Records
+   6. Check Data Consistency
+   0. Exit Maintenance Mode
+------------------------------------------------------------
+Enter your choice: 
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+                    PARKING SPACES LIST
+------------------------------------------------------------
+Floor (1-5, 0 = all floors):    1. All spaces   2. Available only   3. Occupied only
+Select filter: 
+  Parking ID    Floor  No.   Type        Status
+  --------------------------------------------------------
+  B01-F01-P07   01     P07   Standard    Occupied
+  --------------------------------------------------------
+  Spaces shown: 1
+
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+                      MAINTENANCE MODE
+------------------------------------------------------------
+  Technical tool for building records - not a student service.
+
+   1. Display Parking Spaces (all / available / occupied)
+   2. Add Parking Space
+   3. Update Parking Space Type
+   4. Delete Parking Space
+   5. View Assignment Records
+   6. Check Data Consistency
+   0. Exit Maintenance Mode
+------------------------------------------------------------
+Enter your choice: 
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+                    PARKING SPACES LIST
+------------------------------------------------------------
+Floor (1-5, 0 = all floors):    1. All spaces   2. Available only   3. Occupied only
+Select filter: 
+  Parking ID    Floor  No.   Type        Status
+  --------------------------------------------------------
+  B01-F01-P01   01     P01   Standard    Available
+  B01-F01-P02   01     P02   Standard    Available
+  B01-F01-P03   01     P03   Standard    Available
+  B01-F01-P04   01     P04   Standard    Available
+  B01-F01-P05   01     P05   Standard    Available
+  B01-F01-P06   01     P06   Standard    Available
+  B01-F01-P08   01     P08   Standard    Available
+  B01-F01-P09   01     P09   Standard    Available
+  B01-F01-P10   01     P10   Standard    Available
+  B01-F01-P11   01     P11   Standard    Available
+  B01-F01-P12   01     P12   Standard    Available
+  B01-F01-P13   01     P13   Standard    Available
+  B01-F01-P14   01     P14   Standard    Available
+  B01-F01-P15   01     P15   Standard    Available
+  B01-F01-P16   01     P16   Standard    Available
+  B01-F01-P17   01     P17   Standard    Available
+  B01-F01-P18   01     P18   Standard    Available
+  B01-F01-P19   01     P19   Standard    Available
+  B01-F01-P20   01     P20   Standard    Available
+  B01-F01-P21   01     P21   Standard    Available
+  B01-F01-P22   01     P22   Standard    Available
+  B01-F01-P23   01     P23   Standard    Available
+  B01-F01-P24   01     P24   Standard    Available
+  B01-F01-P25   01     P25   Standard    Available
+  B01-F01-P26   01     P26   Standard    Available
+  B01-F01-P27   01     P27   Standard    Available
+  B01-F01-P28   01     P28   Standard    Available
+  B01-F01-P29   01     P29   Standard    Available
+  B01-F01-P30   01     P30   Standard    Available
+  B01-F01-P31   01     P31   Standard    Available
+  B01-F01-P32   01     P32   Standard    Available
+  B01-F01-P33   01     P33   Standard    Available
+  B01-F01-P34   01     P34   Standard    Available
+  B01-F01-P35   01     P35   Standard    Available
+  B01-F01-P36   01     P36   Standard    Available
+  B01-F01-P37   01     P37   Standard    Available
+  B01-F01-P38   01     P38   Standard    Available
+  B01-F01-P39   01     P39   Standard    Available
+  B01-F01-P40   01     P40   Standard    Available
+  B01-F01-P41   01     P41   Accessible  Available
+  B01-F01-P42   01     P42   Accessible  Available
+  B01-F01-P43   01     P43   Accessible  Available
+  B01-F01-P44   01     P44   Accessible  Available
+  B01-F01-P45   01     P45   Accessible  Available
+  B01-F01-P46   01     P46   Accessible  Available
+  B01-F01-P47   01     P47   Accessible  Available
+  B01-F01-P48   01     P48   Accessible  Available
+  B01-F01-P49   01     P49   Accessible  Available
+  B01-F01-P50   01     P50   Accessible  Available
+  --------------------------------------------------------
+  Spaces shown: 49
+
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+                      MAINTENANCE MODE
+------------------------------------------------------------
+  Technical tool for building records - not a student service.
+
+   1. Display Parking Spaces (all / available / occupied)
+   2. Add Parking Space
+   3. Update Parking Space Type
+   4. Delete Parking Space
+   5. View Assignment Records
+   6. Check Data Consistency
+   0. Exit Maintenance Mode
+------------------------------------------------------------
+Enter your choice: 
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+                       STUDENT ACCESS
+------------------------------------------------------------
+  Simulation controls: [0] Shut down system   [M] Maintenance mode
+
+Enter your Student ID: 
+============================================================
+     System shut down. All changes were already saved.
+============================================================

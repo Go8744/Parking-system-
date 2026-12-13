@@ -1,0 +1,11 @@
+# Smart Campus Parking System - Registered students (SIMULATION DATA ONLY)
+# These Student IDs are artificial test values, not real KFU students.
+# The program only READS this file: students cannot register themselves
+# or change their accessible parking permit.
+# Format: StudentID|AccessiblePermit (Yes/No)
+224000001|No
+224000002|Yes
+224000003|No
+224000004|No
+224000005|Yes
+224000006|No

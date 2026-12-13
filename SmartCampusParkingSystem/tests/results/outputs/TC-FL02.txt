@@ -1,0 +1,27 @@
+
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+  Loading system data from folder: tests/results/work/TC-FL02
+[i] No parking space records found. Creating the initial building layout.
+[i] vehicles.txt not found. Starting with no registered vehicles.
+[i] parking_assignments.txt not found. Starting with no assignment records.
+  Registered students  : 6
+  Parking spaces       : 250
+  Registered vehicles  : 0
+  Assignment records   : 0 (0 active)
+[OK] System data loaded.
+
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+                       STUDENT ACCESS
+------------------------------------------------------------
+  Simulation controls: [0] Shut down system   [M] Maintenance mode
+
+Enter your Student ID: 
+============================================================
+     System shut down. All changes were already saved.
+============================================================

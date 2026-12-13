@@ -1,0 +1,2 @@
+# Smart Campus Parking System - Registered vehicles
+# Format: PlateNumber|VehicleType|StudentID

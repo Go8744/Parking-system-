@@ -1,0 +1,94 @@
+
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+  Loading system data from folder: tests/results/work/TC-M06
+  Registered students  : 6
+  Parking spaces       : 250
+  Registered vehicles  : 0
+  Assignment records   : 0 (0 active)
+[OK] System data loaded.
+
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+                       STUDENT ACCESS
+------------------------------------------------------------
+  Simulation controls: [0] Shut down system   [M] Maintenance mode
+
+Enter your Student ID: 
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+              MAINTENANCE MODE - AUTHORIZATION
+------------------------------------------------------------
+Enter maintenance key: [OK] Maintenance mode opened.
+
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+                      MAINTENANCE MODE
+------------------------------------------------------------
+  Technical tool for building records - not a student service.
+
+   1. Display Parking Spaces (all / available / occupied)
+   2. Add Parking Space
+   3. Update Parking Space Type
+   4. Delete Parking Space
+   5. View Assignment Records
+   6. Check Data Consistency
+   0. Exit Maintenance Mode
+------------------------------------------------------------
+Enter your choice: 
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+                    DELETE PARKING SPACE
+------------------------------------------------------------
+Enter Parking ID (e.g. B01-F05-P50), or 0 to cancel: ------------------------------------------------------------
+                 PARKING SPACE INFORMATION
+------------------------------------------------------------
+  Parking ID           : B01-F05-P50
+  Building ID          : B01 (Campus Parking Building)
+  Floor                : 05
+  Parking Number       : P50
+  Location             : Building B01, Floor 05, Space P50
+  Parking Type         : Accessible
+  Availability         : Available
+------------------------------------------------------------
+Delete parking space B01-F05-P50? (Y/N): [OK] Parking space B01-F05-P50 deleted.
+
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+                      MAINTENANCE MODE
+------------------------------------------------------------
+  Technical tool for building records - not a student service.
+
+   1. Display Parking Spaces (all / available / occupied)
+   2. Add Parking Space
+   3. Update Parking Space Type
+   4. Delete Parking Space
+   5. View Assignment Records
+   6. Check Data Consistency
+   0. Exit Maintenance Mode
+------------------------------------------------------------
+Enter your choice: 
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+                       STUDENT ACCESS
+------------------------------------------------------------
+  Simulation controls: [0] Shut down system   [M] Maintenance mode
+
+Enter your Student ID: 
+============================================================
+     System shut down. All changes were already saved.
+============================================================

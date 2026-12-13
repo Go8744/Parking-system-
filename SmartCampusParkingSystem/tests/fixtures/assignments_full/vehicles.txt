@@ -1,0 +1,3 @@
+# TEST DATA
+# Format: PlateNumber|VehicleType|StudentID
+ABC1234|Sedan|224000001

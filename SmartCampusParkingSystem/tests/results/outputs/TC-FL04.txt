@@ -1,0 +1,9 @@
+
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+  Loading system data from folder: tests/results/work/TC-FL04
+[X] Cannot open tests/results/work/TC-FL04/students.txt.
+[i] Run the program from the project folder that contains the 'tests/results/work/TC-FL04' folder.
+             System cannot start. Gate Closed.

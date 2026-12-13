@@ -1,0 +1,2 @@
+# TEST DATA
+# Format: AssignmentID|StudentID|PlateNumber|FloorNumber|ParkingType|ParkingID|EntryDate|EntryTime|ConfirmationDateTime|ReleaseDateTime|Status
