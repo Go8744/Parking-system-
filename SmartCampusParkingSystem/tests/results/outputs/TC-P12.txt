@@ -6,7 +6,7 @@
   Loading system data from folder: tests/results/work/TC-P12
   Registered students  : 6
   Parking spaces       : 250
-  Registered vehicles  : 6
+  Vehicle records      : 6
   Assignment records   : 3 (2 active)
 [OK] System data loaded.
 
@@ -22,43 +22,33 @@ Enter your Student ID:
 [OK] Access Granted.
   Student ID           : 224000003
   Accessible Permit    : No (Standard parking only)
-[i] Active parking: XYZ999 is Pending on Floor 01 (location not confirmed).
+[i] Active parking: XYZ999 is Pending on Floor 01 (parking number not confirmed).
 
-============================================================
-                   KING FAISAL UNIVERSITY
-                SMART CAMPUS PARKING SYSTEM
-============================================================
-  Student ID: 224000003   |   Accessible Permit: No
-------------------------------------------------------------
-  PARKING
-   1. Enter Parking Building
-   2. Confirm Parking Location
-   3. Find My Vehicle
-   4. Exit Parking Building
-  VEHICLES
-   5. Manage My Vehicles
-  INFORMATION
-   6. View Available Floors
-   7. View Parking Map
-   8. Search Parking Space
-   9. View Parking Statistics
+[!] You have an unfinished parking entry from 01/09/2026 08:10.
+[!] Actual parking number has not been confirmed yet.
+[i] You must confirm your parking number or cancel the entry before
+[i] using other services.
 
-   0. Logout
-------------------------------------------------------------
-Enter your choice: 
-============================================================
-                   KING FAISAL UNIVERSITY
-                SMART CAMPUS PARKING SYSTEM
 ============================================================
                   CONFIRM PARKING LOCATION
-------------------------------------------------------------
+============================================================
+  Plate Number         : XYZ999
   Building             : B01
   Floor                : 01
   Type                 : Standard
 
-Enter your actual parking number (1-50), full Parking ID, or 0 to go back: [X] Invalid Parking ID. Use the format B01-Fxx-Pxx (floor 01-05, space 01-50).
+[i] Confirming your parking number is required to complete your entry.
+Enter your actual parking number (1-50) or full Parking ID, or C to cancel this entry: [X] B01-F01-P45 is an Accessible space. Your Student ID has no accessible parking permit.
 [i] Your entry is still Pending. Please try again.
-Enter your actual parking number (1-50), full Parking ID, or 0 to go back: [i] No changes made. Your entry is still Pending.
+Enter your actual parking number (1-50) or full Parking ID, or C to cancel this entry: 
+[OK] Parking Location Confirmed.
+  Plate Number         : XYZ999
+  Building             : B01
+  Floor                : 01
+  Parking              : P08
+  Location             : B01-F01-P08
+  Status               : Parked
+[OK] Location saved successfully. Your entry is complete.
 
 ============================================================
                    KING FAISAL UNIVERSITY
@@ -68,16 +58,15 @@ Enter your actual parking number (1-50), full Parking ID, or 0 to go back: [i] N
 ------------------------------------------------------------
   PARKING
    1. Enter Parking Building
-   2. Confirm Parking Location
-   3. Find My Vehicle
-   4. Exit Parking Building
+   2. Find My Vehicle
+   3. Exit Parking Building
   VEHICLES
-   5. Manage My Vehicles
+   4. Vehicle Records
   INFORMATION
-   6. View Available Floors
-   7. View Parking Map
-   8. Search Parking Space
-   9. View Parking Statistics
+   5. View Available Floors
+   6. View Parking Map
+   7. Search Parking Space
+   8. View Parking Statistics
 
    0. Logout
 ------------------------------------------------------------

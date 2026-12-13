@@ -6,7 +6,7 @@
   Loading system data from folder: tests/results/work/TC-P03
   Registered students  : 240
   Parking spaces       : 250
-  Registered vehicles  : 234
+  Vehicle records      : 234
   Assignment records   : 234 (234 active)
 [OK] System data loaded.
 
@@ -31,16 +31,15 @@ Enter your Student ID:
 ------------------------------------------------------------
   PARKING
    1. Enter Parking Building
-   2. Confirm Parking Location
-   3. Find My Vehicle
-   4. Exit Parking Building
+   2. Find My Vehicle
+   3. Exit Parking Building
   VEHICLES
-   5. Manage My Vehicles
+   4. Vehicle Records
   INFORMATION
-   6. View Available Floors
-   7. View Parking Map
-   8. Search Parking Space
-   9. View Parking Statistics
+   5. View Available Floors
+   6. View Parking Map
+   7. Search Parking Space
+   8. View Parking Statistics
 
    0. Logout
 ------------------------------------------------------------
@@ -51,17 +50,17 @@ Enter your choice:
 ============================================================
                    ENTER PARKING BUILDING
 ------------------------------------------------------------
-[i] No registered vehicle found for your Student ID.
-[i] Please register the vehicle you are using now.
-Enter plate number (e.g. ABC 1234), or 0 to cancel:   Vehicle types:
+[i] Enter the vehicle you are driving now. Entry depends on your Student ID,
+[i] so any vehicle may be used (no pre-registration is needed).
+Enter plate number (e.g. ABC 1234), or 0 to cancel: [i] New vehicle. Its details will be saved when your entry succeeds.
+  Vehicle types:
    1. Sedan
    2. SUV
    3. Pickup
    4. Van
    5. Other
-Select vehicle type (1-5): [OK] Vehicle REG100 (Sedan) registered successfully.
-
-  Selected vehicle: REG100 (Sedan)
+Select vehicle type (1-5): 
+  Vehicle for this visit: REG100 (Sedan)
 
   FLOOR AVAILABILITY - BUILDING B01  (available capacity)
   Floor   Standard   Status
@@ -110,16 +109,15 @@ Enter your choice: [i] Entry cancelled.
 ------------------------------------------------------------
   PARKING
    1. Enter Parking Building
-   2. Confirm Parking Location
-   3. Find My Vehicle
-   4. Exit Parking Building
+   2. Find My Vehicle
+   3. Exit Parking Building
   VEHICLES
-   5. Manage My Vehicles
+   4. Vehicle Records
   INFORMATION
-   6. View Available Floors
-   7. View Parking Map
-   8. Search Parking Space
-   9. View Parking Statistics
+   5. View Available Floors
+   6. View Parking Map
+   7. Search Parking Space
+   8. View Parking Statistics
 
    0. Logout
 ------------------------------------------------------------

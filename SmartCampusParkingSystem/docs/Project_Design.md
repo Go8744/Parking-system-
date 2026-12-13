@@ -47,18 +47,18 @@ the Student ID and the permit flag.
 | FR-01 | Load students, vehicles, parking spaces and assignments from files at start-up. On first run, create the 250-space layout. | Store details |
 | FR-02 | Grant access only to registered Student IDs. Reject empty or invalid input without crashing. Deny unregistered IDs and keep the gate closed. | — |
 | FR-03 | Detect the accessible permit automatically from the student record. Students cannot change it. | — |
-| FR-04 | Register a vehicle (plate, type) linked to the logged-in student. Plates are unique after normalization. | Add vehicle |
-| FR-05 | Display, search, update (type, or plate when no active assignment) and delete (when no active assignment) the student's own vehicles. | Update / Delete / Search vehicle |
+| FR-04 | At every entry, read the plate and type of the vehicle being driven. No pre-registration, no ownership check, no per-student limit. A known plate reuses its record (type confirmed); a new plate is saved only when the entry succeeds. Plates are unique after normalization. | Add vehicle |
+| FR-05 | Vehicle Records menu: show the vehicles and visits from the student's own assignments; add, update and delete a vehicle record (refused while the vehicle has an active assignment); search by plate (plate and type only). Past assignments keep their own plate/type snapshot. | Add / Update / Delete / Search vehicle |
 | FR-06 | Calculate the available capacity of each floor and type from the records. | Show available spaces |
 | FR-07 | Show each floor's status for the current student: Blocked, Unavailable for you, or Available. | Show available spaces |
 | FR-08 | Recommend the nearest suitable floor (searching from Floor 1). Allow accepting it, choosing another available floor, or (permit holders only) switching type. | Assign vehicle |
-| FR-09 | Create a Pending assignment after re-checking all rules. Open the gate only if it is saved. | Assign vehicle |
-| FR-10 | Confirm the actual space: it must exist, be on the reserved floor, match the reserved type and the student's eligibility, and be free. Then the assignment becomes Parked. | Assign vehicle |
-| FR-11 | Find My Vehicle: show the Parked location, or the floor only for Pending, or the correct message otherwise. | Search vehicle; Display info |
-| FR-12 | Exit: release a Parked space or cancel a Pending reservation (Released). Capacity returns. | Release space |
+| FR-09 | Create a Pending assignment after re-checking all rules (no active assignment for the student or the vehicle). Save vehicles and assignments; open the gate only if both are saved. | Assign vehicle |
+| FR-10 | **Mandatory** confirmation right after the gate opens: the student must enter the actual space (exist, reserved floor, reserved type, eligible, free) or explicitly cancel with `C`. There is no way back to the menu in between. An unfinished Pending entry is resumed at the next login; it is never cancelled by time. | Assign vehicle |
+| FR-11 | Find My Vehicle: from the student's active assignment, show plate, type, building, floor and actual space. Never invent a space that was not confirmed. | Search vehicle; Display info |
+| FR-12 | Exit: release a Parked space (Released). A Pending entry is cancelled from the confirmation screen. Capacity returns. | Release space |
 | FR-13 | Show a text map of each floor and statistics, including occupancy and capacity utilization. | Show available / occupied; Display info |
 | FR-14 | Search a parking space by Parking ID or by floor and number. Never show owner data. | Search parking space |
-| FR-15 | Maintenance Mode: list spaces (all / available / occupied), add a space, update its type, delete it, view assignments, and run a consistency check. | Add / Update / Delete parking |
+| FR-15 | Maintenance Mode: list spaces (all / available / occupied), add a space, update its type or location, delete it, view assignments, and run a consistency check. The approved layout limits (40 Standard and 10 Accessible per floor) can never be exceeded. | Add / Update / Delete parking |
 | FR-16 | Save every successful change immediately and safely. A failed save cancels the operation. | Store details |
 
 **Non-functional requirements:**
@@ -78,7 +78,7 @@ the Student ID and the permit flag.
 flowchart TB
     main["main.cpp<br/>start-up · access loop · student menu"]
     SA["StudentAccess.cpp<br/>Student ID · permit · menu"]
-    VM["VehicleManagement.cpp<br/>vehicles CRUD · selection"]
+    VM["VehicleManagement.cpp<br/>entry vehicle · vehicle records CRUD"]
     PA["ParkingAssignment.cpp<br/>capacity · recommendation ·<br/>Pending / Parked / Released · gate ·<br/>Find My Vehicle · exit"]
     PM["ParkingManagement.cpp<br/>Parking ID · layout · search ·<br/>Maintenance Mode"]
     RP["Reports.cpp<br/>map · statistics"]
@@ -109,20 +109,21 @@ flowchart TB
 ```
 Student Access (Student ID | 0 = shut down | M = maintenance)
 ├── Student Menu
-│   ├── 1 Enter Parking Building ── vehicle → floor table → recommendation → Pending → gate
-│   ├── 2 Confirm Parking Location ── Pending → Parked
-│   ├── 3 Find My Vehicle
-│   ├── 4 Exit Parking Building ── Parked/Pending → Released
-│   ├── 5 Manage My Vehicles ── 1 Display · 2 Add · 3 Update · 4 Delete · 5 Search
-│   ├── 6 View Available Floors
-│   ├── 7 View Parking Map
-│   ├── 8 Search Parking Space ── by ID · by floor + number
-│   ├── 9 View Parking Statistics
+│   ├── (automatic) unfinished Pending entry → mandatory confirmation or cancel
+│   ├── 1 Enter Parking Building ── plate + type → floor table → recommendation → Pending → gate
+│   │                                → simulated parking → mandatory Confirm Parking Location → Parked
+│   ├── 2 Find My Vehicle
+│   ├── 3 Exit Parking Building ── Parked → Released
+│   ├── 4 Vehicle Records ── 1 My Vehicles and Visits · 2 Add · 3 Update · 4 Delete · 5 Search
+│   ├── 5 View Available Floors
+│   ├── 6 View Parking Map
+│   ├── 7 Search Parking Space ── by ID · by floor + number
+│   ├── 8 View Parking Statistics
 │   └── 0 Logout (assignment kept) → back to Student Access
 └── Maintenance Mode (key)
     ├── 1 Display Parking Spaces (all / available / occupied)
     ├── 2 Add Parking Space
-    ├── 3 Update Parking Space Type
+    ├── 3 Update Parking Space (type / location)
     ├── 4 Delete Parking Space
     ├── 5 View Assignment Records
     ├── 6 Check Data Consistency
@@ -134,14 +135,14 @@ Student Access (Student ID | 0 = shut down | M = maintenance)
 | Module | Key functions |
 |---|---|
 | Student Access | `isValidStudentIDFormat`, `findStudent`, `hasAccessiblePermission`, `studentAccessScreen`, `displayStudentMenu`, `runStudentSession` |
-| Vehicle Management | `normalizePlate`, `isValidPlate`, `findVehicleByPlate`, `getStudentVehicles`, `addVehicle`, `chooseVehicleForEntry`, `updateVehicle`, `deleteVehicle`, `searchMyVehicles`, `manageVehiclesMenu` |
+| Vehicle Management | `normalizePlate`, `isValidPlate`, `isValidVehicleType`, `findVehicleByPlate`, `readPlateNumber`, `readVehicleType`, `readEntryVehicle`, `addVehicle`, `updateVehicle`, `deleteVehicle`, `searchVehicle`, `displayMyVehicleHistory`, `vehicleRecordsMenu` |
 | Parking Management | `buildParkingID`, `parseParkingID`, `findParkingSpace`, `buildLocationText`, `initializeDefaultSpaces`, `displayParkingInformation`, `searchParkingSpace` |
 | Smart Recommendation | `calculateAvailableCapacity`, `countSpacesByFloorAndType`, `countAssignments`, `getCapacityInfo`, `canUseParkingType`, `getFloorStatusForStudent`, `recommendNearestFloor`, `recommendForStudent`, `displayAvailableFloors` |
-| Parking Assignment | `findActiveAssignmentByStudent/ByPlate`, `findParkedAssignmentBySpace`, `chooseFloorAndType`, `createPendingAssignment`, `enterParkingBuilding`, `validateParkingConfirmation`, `confirmParkingLocation`, `exitParkingBuilding` |
+| Parking Assignment | `findActiveAssignmentByStudent/ByPlate`, `findParkedAssignmentBySpace`, `chooseFloorAndType`, `createPendingAssignment`, `enterParkingBuilding`, `simulateParking`, `validateParkingConfirmation`, `confirmParkingLocation`, `cancelPendingAssignment`, `resumePendingEntry`, `exitParkingBuilding` |
 | Gate Simulation | `displayEntryConfirmation`, `openGate`, `closeGate` |
 | Vehicle Finder | `findMyVehicle` |
 | Map & Statistics | `displayFloorMap`, `displayParkingMap`, `displayParkingStatistics`, `calculateOccupancyRate`, `calculateCapacityUtilization` |
-| Maintenance | `runMaintenanceMode`, `displayParkingSpacesList`, `addParkingSpace`, `updateParkingSpace`, `deleteParkingSpace`, `displayAssignmentRecords`, `runConsistencyCheck` |
+| Maintenance | `runMaintenanceMode`, `getTypeQuota`, `hasTypeQuota`, `displayParkingSpacesList`, `addParkingSpace`, `updateParkingSpace`, `deleteParkingSpace`, `displayAssignmentRecords`, `runConsistencyCheck` |
 | File Management | `loadAllData`, `loadStudents/Vehicles/ParkingSpaces/ParkingAssignments`, `saveVehicles/ParkingSpaces/ParkingAssignments`, `synchronizeAvailability`, `checkDataConsistency`, `backupFile`, `replaceFile` |
 | Input Validation | `readLine`, `readInteger`, `readYesNo`, `parseInteger`, `trim`, `toUpperCase`, `isAllDigits` |
 
@@ -170,7 +171,7 @@ Every change follows the same five steps:
 | 4 | Unregistered student denied | `studentAccessScreen` |
 | 5 | Permit not changeable by student | no write path to `students.txt` |
 | 6, 7 | Unique plate / Parking ID | `addVehicle`, `updateVehicle`, `addParkingSpace`, loaders |
-| 8, 9 | Vehicle registered and owned by the current student | `createPendingAssignment`, `chooseVehicleForEntry` |
+| 8, 9 | (Revised) The vehicle of each visit is recorded with the assignment; no prior registration or ownership is required. Entry depends on the registered Student ID only. | `readEntryVehicle`, `createPendingAssignment` |
 | 10, 11 | One active assignment per student / per vehicle | `enterParkingBuilding`, `createPendingAssignment`, `checkDataConsistency` |
 | 12 | No Accessible without a permit | `canUseParkingType`, `chooseFloorAndType`, `validateParkingConfirmation` |
 | 13, 14 | Capacity never exceeded; Pending consumes capacity | `getCapacityInfo`, `createPendingAssignment` |
@@ -178,6 +179,8 @@ Every change follows the same five steps:
 | 17, 18 | Confirmed space on the reserved floor and of the reserved type | `validateParkingConfirmation` |
 | 19 | No second release | `exitParkingBuilding` (works on active assignments only) |
 | 20, 21 | No delete of an active vehicle / an occupied space | `deleteVehicle`, `canRemoveCapacity` |
+| — | Approved layout kept: max 40 Standard + 10 Accessible per floor | `hasTypeQuota` (add / update), `loadParkingSpaces` |
+| — | Location must be confirmed before returning to the menu | `enterParkingBuilding`, `confirmParkingLocation`, `resumePendingEntry` |
 | 22 | No conflicting edits | `updateVehicle`, `canRemoveCapacity` (capacity ≥ Parked + Pending) |
 | 23, 24 | Gate closed without capacity or without a successful save | `enterParkingBuilding`, `createPendingAssignment` |
 | 25 | Recalculate after every change | capacity is always computed on demand |

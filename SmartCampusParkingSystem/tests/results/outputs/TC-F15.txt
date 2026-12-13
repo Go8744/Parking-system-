@@ -6,7 +6,7 @@
   Loading system data from folder: tests/results/work/TC-F15
   Registered students  : 176
   Parking spaces       : 250
-  Registered vehicles  : 170
+  Vehicle records      : 170
   Assignment records   : 170 (170 active)
 [OK] System data loaded.
 
@@ -31,16 +31,15 @@ Enter your Student ID:
 ------------------------------------------------------------
   PARKING
    1. Enter Parking Building
-   2. Confirm Parking Location
-   3. Find My Vehicle
-   4. Exit Parking Building
+   2. Find My Vehicle
+   3. Exit Parking Building
   VEHICLES
-   5. Manage My Vehicles
+   4. Vehicle Records
   INFORMATION
-   6. View Available Floors
-   7. View Parking Map
-   8. Search Parking Space
-   9. View Parking Statistics
+   5. View Available Floors
+   6. View Parking Map
+   7. Search Parking Space
+   8. View Parking Statistics
 
    0. Logout
 ------------------------------------------------------------
@@ -62,7 +61,7 @@ Enter your choice:
   Active Assignments   : 170
   Available Capacity   : 80
   Available For You    : 80 (Standard + Accessible)
-  Registered Vehicles  : 170
+  Vehicle Records      : 170
 
   Occupancy Rate       : 60.00 %
   Capacity Utilization : 68.00 %
@@ -91,16 +90,15 @@ Enter your choice:
 ------------------------------------------------------------
   PARKING
    1. Enter Parking Building
-   2. Confirm Parking Location
-   3. Find My Vehicle
-   4. Exit Parking Building
+   2. Find My Vehicle
+   3. Exit Parking Building
   VEHICLES
-   5. Manage My Vehicles
+   4. Vehicle Records
   INFORMATION
-   6. View Available Floors
-   7. View Parking Map
-   8. Search Parking Space
-   9. View Parking Statistics
+   5. View Available Floors
+   6. View Parking Map
+   7. Search Parking Space
+   8. View Parking Statistics
 
    0. Logout
 ------------------------------------------------------------

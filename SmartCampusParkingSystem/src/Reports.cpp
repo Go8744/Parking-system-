@@ -193,7 +193,7 @@ void displayParkingStatistics(const SystemData& data, int studentIndex)
     printField("Available Capacity", to_string(available));
     printField("Available For You", to_string(availableForMe) + (hasPermit ? " (Standard + Accessible)"
                                                                           : " (Standard only)"));
-    printField("Registered Vehicles", to_string(data.vehicleCount));
+    printField("Vehicle Records", to_string(data.vehicleCount));
     cout << "\n";
     printField("Occupancy Rate", formatPercentage(calculateOccupancyRate(parked, totalSpaces)));
     printField("Capacity Utilization",

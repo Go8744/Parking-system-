@@ -1,0 +1,97 @@
+
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+  Loading system data from folder: tests/results/work/TC-M15
+[!] parking_spaces.txt line 253 skipped: duplicate Parking ID.
+[!] 1 invalid line(s) ignored. Original kept in tests/results/work/TC-M15/parking_spaces.txt.bak
+[!] vehicles.txt line 5 skipped: expected 3 fields.
+[!] vehicles.txt line 6 skipped: duplicate plate number.
+[!] vehicles.txt line 7 skipped: invalid plate number.
+[!] vehicles.txt line 8 skipped: unknown vehicle type.
+[!] 4 invalid line(s) ignored. Original kept in tests/results/work/TC-M15/vehicles.txt.bak
+[!] parking_assignments.txt line 5 skipped: floor out of range.
+[!] parking_assignments.txt line 6 skipped: expected 12 fields.
+[!] 2 invalid line(s) ignored. Original kept in tests/results/work/TC-M15/parking_assignments.txt.bak
+[!] 2 parking availability value(s) did not match the assignments and were rebuilt.
+[!] Assignment #2: vehicle GHOST1 is not in the vehicle records.
+[!] 1 consistency problem(s) found. Records were kept unchanged; review them in Maintenance Mode.
+  Registered students  : 6
+  Parking spaces       : 250
+  Vehicle records      : 2
+  Assignment records   : 2 (2 active)
+[OK] System data loaded.
+
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+                       STUDENT ACCESS
+------------------------------------------------------------
+  Simulation controls: [0] Shut down system   [M] Maintenance mode
+
+Enter your Student ID: 
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+              MAINTENANCE MODE - AUTHORIZATION
+------------------------------------------------------------
+Enter maintenance key: [OK] Maintenance mode opened.
+
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+                      MAINTENANCE MODE
+------------------------------------------------------------
+  Technical tool for building records - not a student service.
+
+   1. Display Parking Spaces (all / available / occupied)
+   2. Add Parking Space
+   3. Update Parking Space (type / location)
+   4. Delete Parking Space
+   5. View Assignment Records
+   6. Check Data Consistency
+   0. Exit Maintenance Mode
+------------------------------------------------------------
+Enter your choice: 
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+                   DATA CONSISTENCY CHECK
+------------------------------------------------------------
+[!] Assignment #2: vehicle GHOST1 is not in the vehicle records.
+[!] 1 problem(s) found. Records were not changed automatically.
+
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+                      MAINTENANCE MODE
+------------------------------------------------------------
+  Technical tool for building records - not a student service.
+
+   1. Display Parking Spaces (all / available / occupied)
+   2. Add Parking Space
+   3. Update Parking Space (type / location)
+   4. Delete Parking Space
+   5. View Assignment Records
+   6. Check Data Consistency
+   0. Exit Maintenance Mode
+------------------------------------------------------------
+Enter your choice: 
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+                       STUDENT ACCESS
+------------------------------------------------------------
+  Simulation controls: [0] Shut down system   [M] Maintenance mode
+
+Enter your Student ID: 
+============================================================
+     System shut down. All changes were already saved.
+============================================================

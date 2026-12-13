@@ -1,5 +1,5 @@
 # TEST DATA
-# Format: PlateNumber|VehicleType|StudentID
+# Format: PlateNumber|VehicleType|LastStudentID
 FIL0001|Sedan|225000001
 FIL0002|Sedan|225000002
 FIL0003|Sedan|225000003

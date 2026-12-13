@@ -194,7 +194,7 @@ void loadVehicles(SystemData& data)
     ifstream inFile(path.c_str());
     if (!inFile)
     {
-        printInfo(VEHICLES_FILE + " not found. Starting with no registered vehicles.");
+        printInfo(VEHICLES_FILE + " not found. Starting with no vehicle records.");
         return;
     }
 
@@ -213,13 +213,7 @@ void loadVehicles(SystemData& data)
         int fieldCount = splitLine(line, FIELD_DELIMITER, fields, MAX_FIELDS);
 
         // نتحقق أن نوع المركبة من القائمة المسموحة
-        bool knownType = false;
-        if (fieldCount == 3)
-        {
-            for (int t = 0; t < VEHICLE_TYPE_COUNT; t++)
-                if (fields[1] == VEHICLE_TYPES[t])
-                    knownType = true;
-        }
+        bool knownType = (fieldCount == 3) && isValidVehicleType(fields[1]);
 
         string plate = (fieldCount >= 1) ? normalizePlate(fields[0]) : "";
         string reason = "";
@@ -230,7 +224,7 @@ void loadVehicles(SystemData& data)
         else if (!knownType)
             reason = "unknown vehicle type";
         else if (!isValidStudentIDFormat(fields[2]))
-            reason = "invalid owner Student ID";
+            reason = "invalid last Student ID";
         else if (findVehicleByPlate(data.vehicles, data.vehicleCount, plate) != -1)
             reason = "duplicate plate number";
         else if (data.vehicleCount >= MAX_VEHICLES)
@@ -246,7 +240,7 @@ void loadVehicles(SystemData& data)
         Vehicle vehicle;
         vehicle.plateNumber = plate;
         vehicle.vehicleType = fields[1];
-        vehicle.studentID   = fields[2];
+        vehicle.lastStudentID = fields[2];
         data.vehicles[data.vehicleCount] = vehicle;
         data.vehicleCount++;
     }
@@ -298,6 +292,8 @@ bool loadParkingSpaces(SystemData& data)
             reason = "availability must be Available or Occupied";
         else if (findParkingSpace(data.spaces, data.spaceCount, parkingID) != -1)
             reason = "duplicate Parking ID";
+        else if (!hasTypeQuota(data, floorValue, fields[3]))
+            reason = "exceeds the approved " + fields[3] + " spaces for floor " + twoDigits(floorValue);
         else if (data.spaceCount >= MAX_PARKING_SPACES)
             reason = "parking storage is full";
 
@@ -341,6 +337,8 @@ static string validateAssignmentFields(const ParkingAssignment& a, const SystemD
         return "invalid Student ID";
     if (!isValidPlate(a.plateNumber))
         return "invalid plate number";
+    if (!isValidVehicleType(a.vehicleType))
+        return "unknown vehicle type";
     if (a.floorNumber < 1 || a.floorNumber > NUMBER_OF_FLOORS)
         return "floor out of range";
     if (!isValidParkingType(a.parkingType))
@@ -369,7 +367,9 @@ static string validateAssignmentFields(const ParkingAssignment& a, const SystemD
 }
 
 // ---------------------------------------------------------------------
-// loadParkingAssignments: تحميل التخصيصات بحالاتها الثلاث (11 حقلًا).
+// loadParkingAssignments: تحميل التخصيصات بحالاتها الثلاث (12 حقلًا).
+// يحفظ كل تخصيص لوحة المركبة ونوعها وقت الزيارة، فيبقى السجل التاريخي
+// صحيحًا حتى لو عُدِّل سجل المركبة أو حُذف لاحقًا.
 // بهذا نستعيد Pending و Parked بعد إعادة التشغيل ونحافظ على سجل Released.
 // ---------------------------------------------------------------------
 void loadParkingAssignments(SystemData& data)
@@ -400,9 +400,9 @@ void loadParkingAssignments(SystemData& data)
         ParkingAssignment a;
         int idValue = 0, floorValue = 0;
 
-        if (fieldCount != 11)
-            reason = "expected 11 fields";
-        else if (!parseInteger(fields[0], idValue) || !parseInteger(fields[3], floorValue))
+        if (fieldCount != 12)
+            reason = "expected 12 fields";
+        else if (!parseInteger(fields[0], idValue) || !parseInteger(fields[4], floorValue))
             reason = "assignment ID and floor must be numbers";
         else if (data.assignmentCount >= MAX_ASSIGNMENTS)
             reason = "assignment storage is full";
@@ -411,14 +411,15 @@ void loadParkingAssignments(SystemData& data)
             a.assignmentID         = idValue;
             a.studentID            = fields[1];
             a.plateNumber          = normalizePlate(fields[2]);
+            a.vehicleType          = fields[3];
             a.floorNumber          = floorValue;
-            a.parkingType          = fields[4];
-            a.parkingID            = toUpperCase(fields[5]);
-            a.entryDate            = fields[6];
-            a.entryTime            = fields[7];
-            a.confirmationDateTime = fields[8];
-            a.releaseDateTime      = fields[9];
-            a.status               = fields[10];
+            a.parkingType          = fields[5];
+            a.parkingID            = toUpperCase(fields[6]);
+            a.entryDate            = fields[7];
+            a.entryTime            = fields[8];
+            a.confirmationDateTime = fields[9];
+            a.releaseDateTime      = fields[10];
+            a.status               = fields[11];
             reason = validateAssignmentFields(a, data);
         }
 
@@ -452,13 +453,13 @@ bool saveVehicles(const SystemData& data)
     if (!outFile)
         return false;
 
-    outFile << "# Smart Campus Parking System - Registered vehicles\n";
-    outFile << "# Format: PlateNumber|VehicleType|StudentID\n";
+    outFile << "# Smart Campus Parking System - Vehicle records (no ownership; any registered student may use any vehicle)\n";
+    outFile << "# Format: PlateNumber|VehicleType|LastStudentID\n";
     for (int i = 0; i < data.vehicleCount; i++)
     {
         const Vehicle& v = data.vehicles[i];
         outFile << v.plateNumber << FIELD_DELIMITER << v.vehicleType << FIELD_DELIMITER
-                << v.studentID << "\n";
+                << v.lastStudentID << "\n";
     }
 
     outFile.close();
@@ -509,13 +510,14 @@ bool saveParkingAssignments(const SystemData& data)
         return false;
 
     outFile << "# Smart Campus Parking System - Parking assignments (active and history)\n";
-    outFile << "# Format: AssignmentID|StudentID|PlateNumber|FloorNumber|ParkingType|ParkingID|"
+    outFile << "# Format: AssignmentID|StudentID|PlateNumber|VehicleType|FloorNumber|ParkingType|ParkingID|"
                "EntryDate|EntryTime|ConfirmationDateTime|ReleaseDateTime|Status\n";
     for (int i = 0; i < data.assignmentCount; i++)
     {
         const ParkingAssignment& a = data.assignments[i];
         outFile << a.assignmentID << FIELD_DELIMITER << a.studentID << FIELD_DELIMITER
-                << a.plateNumber << FIELD_DELIMITER << a.floorNumber << FIELD_DELIMITER
+                << a.plateNumber << FIELD_DELIMITER << a.vehicleType << FIELD_DELIMITER
+                << a.floorNumber << FIELD_DELIMITER
                 << a.parkingType << FIELD_DELIMITER << a.parkingID << FIELD_DELIMITER
                 << a.entryDate << FIELD_DELIMITER << a.entryTime << FIELD_DELIMITER
                 << a.confirmationDateTime << FIELD_DELIMITER << a.releaseDateTime << FIELD_DELIMITER
@@ -588,13 +590,12 @@ int checkDataConsistency(const SystemData& data, bool showDetails)
         else if (a.parkingType == TYPE_ACCESSIBLE && !data.students[s].hasAccessiblePermit)
             reportProblem(problems, showDetails, label + ": Accessible parking without a permit.");
 
-        // 2) المركبة موجودة ومملوكة لنفس الطالب؟
+        // 2) مركبة التخصيص النشط موجودة في سجلات المركبات؟
+        // (لا نفحص "الملكية": أي طالب مسجل يستطيع الدخول بأي مركبة.)
         int v = findVehicleByPlate(data.vehicles, data.vehicleCount, a.plateNumber);
         if (v == -1)
-            reportProblem(problems, showDetails, label + ": vehicle " + a.plateNumber + " is not registered.");
-        else if (data.vehicles[v].studentID != a.studentID)
             reportProblem(problems, showDetails, label + ": vehicle " + a.plateNumber +
-                                                 " belongs to another student.");
+                                                 " is not in the vehicle records.");
 
         // 3) Parked: الموقف موجود ويطابق الطابق والنوع؟
         if (a.status == STATUS_PARKED)
@@ -708,7 +709,7 @@ bool loadAllData(SystemData& data)
 
     printField("Registered students", to_string(data.studentCount));
     printField("Parking spaces", to_string(data.spaceCount));
-    printField("Registered vehicles", to_string(data.vehicleCount));
+    printField("Vehicle records", to_string(data.vehicleCount));
     printField("Assignment records", to_string(data.assignmentCount) + " (" + to_string(active) + " active)");
     printSuccess("System data loaded.");
     return true;

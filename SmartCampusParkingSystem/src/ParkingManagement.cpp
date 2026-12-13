@@ -94,6 +94,28 @@ bool isValidParkingType(string type)
 }
 
 // ---------------------------------------------------------------------
+// getTypeQuota: الحد الأعلى المعتمد لعدد المواقف من نوع معين في الطابق الواحد.
+// Standard = 40 و Accessible = 10 (التصميم المعتمد نهائيًا من المجموعة).
+// ---------------------------------------------------------------------
+int getTypeQuota(string type)
+{
+    if (type == TYPE_ACCESSIBLE)
+        return ACCESSIBLE_SPACES_PER_FLOOR;
+    return STANDARD_SPACES_PER_FLOOR;
+}
+
+// ---------------------------------------------------------------------
+// hasTypeQuota: هل يمكن إضافة موقف آخر من هذا النوع في هذا الطابق دون
+// تجاوز التوزيع المعتمد؟ نعدّ المواقف الموجودة فعلًا من السجلات.
+// مثال: بعد حذف B01-F02-P45 يصبح في الطابق 2 تسعة مواقف Accessible،
+// فتسمح الدالة بإضافة موقف Accessible واحد فقط (إعادة الإضافة ضمن الحد).
+// ---------------------------------------------------------------------
+bool hasTypeQuota(const SystemData& data, int floorNumber, string type)
+{
+    return countSpacesByFloorAndType(data, floorNumber, type) < getTypeQuota(type);
+}
+
+// ---------------------------------------------------------------------
 // initializeDefaultSpaces: إنشاء التوزيع الابتدائي المعتمد للمبنى.
 // حلقتان متداخلتان: الخارجية للطوابق (1..5) والداخلية للمواقف (1..50).
 // المواقف P01..P40 عادية، و P41..P50 لذوي الإعاقة، وكلها متاحة.
@@ -102,7 +124,7 @@ bool isValidParkingType(string type)
 void initializeDefaultSpaces(SystemData& data)
 {
     data.spaceCount = 0;
-    int spacesPerFloor = INITIAL_STANDARD_PER_FLOOR + INITIAL_ACCESSIBLE_PER_FLOOR;
+    int spacesPerFloor = STANDARD_SPACES_PER_FLOOR + ACCESSIBLE_SPACES_PER_FLOOR;   // = 50
 
     for (int floor = 1; floor <= NUMBER_OF_FLOORS; floor++)
     {
@@ -112,8 +134,8 @@ void initializeDefaultSpaces(SystemData& data)
             space.parkingID     = buildParkingID(floor, number);
             space.floorNumber   = floor;
             space.parkingNumber = number;
-            space.parkingType   = (number <= INITIAL_STANDARD_PER_FLOOR) ? TYPE_STANDARD
-                                                                        : TYPE_ACCESSIBLE;
+            space.parkingType   = (number <= STANDARD_SPACES_PER_FLOOR) ? TYPE_STANDARD
+                                                                       : TYPE_ACCESSIBLE;
             space.isAvailable   = true;
 
             data.spaces[data.spaceCount] = space;
@@ -307,15 +329,23 @@ static int readSpaceForMaintenance(const SystemData& data)
 // الشرط: السعة المتاحة (بعد طرح Parked و Pending) يجب أن تكون 1 على الأقل،
 // وإلا سنصبح بسعة أقل من عدد الطلاب الذين حُجزت لهم سعة بالفعل.
 // ---------------------------------------------------------------------
-static bool canRemoveCapacity(const SystemData& data, const ParkingSpace& space)
+// isSpaceOccupied: دالة مساعدة؛ الموقف مشغول إذا كان عليه تخصيص Parked.
+static bool isSpaceOccupied(const SystemData& data, const ParkingSpace& space)
 {
-    // 1) موقف مشغول فعليًا لا يُحذف ولا يُغيَّر نوعه
     if (!space.isAvailable || findParkedAssignmentBySpace(data, space.parkingID) != -1)
     {
         printError("Parking space " + space.parkingID + " is occupied by a parked vehicle.");
         printError("It cannot be changed or deleted while it is occupied.");
-        return false;
+        return true;
     }
+    return false;
+}
+
+static bool canRemoveCapacity(const SystemData& data, const ParkingSpace& space)
+{
+    // 1) موقف مشغول فعليًا لا يُحذف ولا يُغيَّر نوعه ولا موقعه
+    if (isSpaceOccupied(data, space))
+        return false;
 
     // 2) لا نسمح بأن تصبح السعة أقل من Parked + Pending
     CapacityInfo capacity = getCapacityInfo(data, space.floorNumber, space.parkingType);
@@ -369,8 +399,9 @@ void displayParkingSpacesList(const SystemData& data)
 // ---------------------------------------------------------------------
 // addParkingSpace: إضافة موقف جديد (متطلب رسمي).
 // القيود: الطابق 1..5 والرقم 1..50 (readInteger يرفض ما خارج المدى)،
-// والمعرف غير مكرر. بما أن الرقم لا يتجاوز 50 والمعرف فريد، فلا يمكن أن
-// يتجاوز أي طابق 50 موقفًا، وهذا يطبق سياسة الحد الأقصى تلقائيًا.
+// والمعرف غير مكرر، ولا يتجاوز عدد مواقف النوع في الطابق الحد المعتمد
+// (40 Standard و 10 Accessible). لذلك لا يمكن إلا "إعادة إضافة" موقف
+// حُذف سابقًا، ولا يتجاوز الطابق 50 موقفًا ولا المبنى 250 موقفًا.
 // ---------------------------------------------------------------------
 void addParkingSpace(SystemData& data)
 {
@@ -394,12 +425,21 @@ void addParkingSpace(SystemData& data)
 
     cout << "   1. " << TYPE_STANDARD << "\n   2. " << TYPE_ACCESSIBLE << "\n";
     int typeChoice = readInteger("Parking type: ", 1, 2);
+    string type = (typeChoice == 1) ? TYPE_STANDARD : TYPE_ACCESSIBLE;
+
+    // التوزيع المعتمد: لا يتجاوز الطابق 40 Standard و 10 Accessible
+    if (!hasTypeQuota(data, floorNumber, type))
+    {
+        printError("Floor " + twoDigits(floorNumber) + " already has " + to_string(getTypeQuota(type)) +
+                   " " + type + " spaces (approved maximum). The space was NOT added.");
+        return;
+    }
 
     ParkingSpace space;
     space.parkingID     = parkingID;
     space.floorNumber   = floorNumber;
     space.parkingNumber = parkingNumber;
-    space.parkingType   = (typeChoice == 1) ? TYPE_STANDARD : TYPE_ACCESSIBLE;
+    space.parkingType   = type;
     space.isAvailable   = true;
 
     int position = insertParkingSpaceSorted(data, space);
@@ -417,40 +457,119 @@ void addParkingSpace(SystemData& data)
 }
 
 // ---------------------------------------------------------------------
-// updateParkingSpace: تعديل نوع الموقف (متطلب رسمي "Update parking").
-// لماذا النوع فقط؟ لأن الطابق والرقم يكوّنان المعرف نفسه (B01-F03-P07)؛
-// تغييرهما يعني موقفًا مختلفًا، فيتم بحذف الموقف وإضافة موقف جديد.
-// تغيير النوع ينقص سعة النوع القديم بواحد، لذلك نتحقق بـ canRemoveCapacity.
+// updateParkingSpace: تعديل بيانات موقف (متطلب رسمي "Update parking").
+// خياران، وكلاهما يحافظ على التوزيع المعتمد والتخصيصات:
+//   1) تغيير النوع: يزيد النوع الجديد واحدًا وينقص القديم واحدًا، لذلك نشترط
+//      أن يكون للنوع الجديد مكان ضمن حده في الطابق (hasTypeQuota)، وأن يبقى
+//      النوع القديم كافيًا للتخصيصات النشطة (canRemoveCapacity).
+//      في المبنى الكامل (40 + 10) لا يمكن تغيير النوع إلا بعد حذف موقف.
+//   2) تغيير الموقع (الطابق و/أو الرقم): المعرف B01-Fxx-Pxx يتغير تبعًا له.
+//      نشترط ألا يكون الموقف مشغولًا، وأن يكون المعرف الجديد غير مستخدم، وإذا
+//      تغير الطابق: مكان ضمن حد النوع في الطابق الجديد وسعة كافية في القديم.
+// التخصيصات السابقة Released تحتفظ بالمعرف القديم كلقطة تاريخية.
 // ---------------------------------------------------------------------
 void updateParkingSpace(SystemData& data)
 {
-    printTitle("UPDATE PARKING SPACE TYPE");
+    printTitle("UPDATE PARKING SPACE");
     int index = readSpaceForMaintenance(data);
     if (index == -1)
         return;
 
     displayParkingInformation(data, index, -1);
-    ParkingSpace oldSpace = data.spaces[index];
-    string newType = (oldSpace.parkingType == TYPE_STANDARD) ? TYPE_ACCESSIBLE : TYPE_STANDARD;
+    ParkingSpace oldSpace = data.spaces[index];   // نسخة للتراجع
 
-    if (!canRemoveCapacity(data, oldSpace))
+    cout << "   1. Change parking type\n";
+    cout << "   2. Change location (floor / parking number)\n";
+    cout << "   0. Cancel\n";
+    int choice = readInteger("Enter your choice: ", 0, 2);
+    if (choice == 0)
         return;
 
-    if (!readYesNo("Change " + oldSpace.parkingID + " from " + oldSpace.parkingType + " to " +
-                   newType + "? (Y/N): "))
+    if (choice == 1)
+    {
+        string newType = (oldSpace.parkingType == TYPE_STANDARD) ? TYPE_ACCESSIBLE : TYPE_STANDARD;
+        if (!hasTypeQuota(data, oldSpace.floorNumber, newType))
+        {
+            printError("Floor " + twoDigits(oldSpace.floorNumber) + " already has " +
+                       to_string(getTypeQuota(newType)) + " " + newType + " spaces (approved maximum).");
+            printError("The type cannot be changed. No changes were made.");
+            return;
+        }
+        if (!canRemoveCapacity(data, oldSpace))
+            return;
+        if (!readYesNo("Change " + oldSpace.parkingID + " from " + oldSpace.parkingType + " to " +
+                       newType + "? (Y/N): "))
+        {
+            printInfo("No changes made.");
+            return;
+        }
+
+        data.spaces[index].parkingType = newType;
+        if (!saveParkingSpaces(data))
+        {
+            data.spaces[index] = oldSpace;   // تراجع
+            printError("Could not save parking data. The update was cancelled.");
+            return;
+        }
+        printSuccess("Parking space " + oldSpace.parkingID + " is now " + newType + ".");
+        return;
+    }
+
+    // choice == 2: تغيير الموقع
+    if (isSpaceOccupied(data, oldSpace))
+        return;
+
+    int newFloor  = readInteger("New floor number (1-" + to_string(NUMBER_OF_FLOORS) + "): ",
+                                1, NUMBER_OF_FLOORS);
+    int newNumber = readInteger("New parking number (1-" + to_string(MAX_SPACES_PER_FLOOR) + "): ",
+                                1, MAX_SPACES_PER_FLOOR);
+    string newID = buildParkingID(newFloor, newNumber);
+
+    if (newID == oldSpace.parkingID)
+    {
+        printInfo("The new location is the same as the current one. No changes were made.");
+        return;
+    }
+    if (findParkingSpace(data.spaces, data.spaceCount, newID) != -1)
+    {
+        printError("Parking space " + newID + " already exists. No changes were made.");
+        return;
+    }
+    if (newFloor != oldSpace.floorNumber)
+    {
+        if (!hasTypeQuota(data, newFloor, oldSpace.parkingType))
+        {
+            printError("Floor " + twoDigits(newFloor) + " already has " +
+                       to_string(getTypeQuota(oldSpace.parkingType)) + " " + oldSpace.parkingType +
+                       " spaces (approved maximum). No changes were made.");
+            return;
+        }
+        if (!canRemoveCapacity(data, oldSpace))
+            return;
+    }
+    if (!readYesNo("Move " + oldSpace.parkingID + " to " + newID + "? (Y/N): "))
     {
         printInfo("No changes made.");
         return;
     }
 
-    data.spaces[index].parkingType = newType;
+    ParkingSpace newSpace = oldSpace;
+    newSpace.parkingID     = newID;
+    newSpace.floorNumber   = newFloor;
+    newSpace.parkingNumber = newNumber;
+
+    // نحذف القديم ثم نضيف الجديد في مكانه الصحيح حسب الترتيب
+    removeParkingSpaceAt(data, index);
+    int position = insertParkingSpaceSorted(data, newSpace);
     if (!saveParkingSpaces(data))
     {
-        data.spaces[index] = oldSpace;   // تراجع
+        removeParkingSpaceAt(data, position);      // تراجع كامل
+        insertParkingSpaceSorted(data, oldSpace);
         printError("Could not save parking data. The update was cancelled.");
         return;
     }
-    printSuccess("Parking space " + oldSpace.parkingID + " is now " + newType + ".");
+    printSuccess("Parking space " + oldSpace.parkingID + " moved to " + newID + " (" +
+                 newSpace.parkingType + ").");
 }
 
 // ---------------------------------------------------------------------
@@ -575,7 +694,7 @@ void runMaintenanceMode(SystemData& data)
         cout << "  Technical tool for building records - not a student service.\n\n";
         cout << "   1. Display Parking Spaces (all / available / occupied)\n";
         cout << "   2. Add Parking Space\n";
-        cout << "   3. Update Parking Space Type\n";
+        cout << "   3. Update Parking Space (type / location)\n";
         cout << "   4. Delete Parking Space\n";
         cout << "   5. View Assignment Records\n";
         cout << "   6. Check Data Consistency\n";

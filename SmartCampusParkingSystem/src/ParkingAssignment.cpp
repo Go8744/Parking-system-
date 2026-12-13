@@ -10,6 +10,10 @@
 // الفكرة الجوهرية: لا نخصص موقفًا محددًا قبل الدخول.
 //   المرحلة 1: نحجز "سعة" واحدة من نوع معين في طابق معين -> Pending.
 //   المرحلة 2: بعد الوقوف يسجل الطالب رقم الموقف الفعلي   -> Parked.
+// المرحلة 2 إلزامية: بعد فتح البوابة ينتقل البرنامج مباشرة إلى شاشة التأكيد،
+// ولا يعود الطالب إلى القائمة إلا بعد التأكيد أو الإلغاء الصريح. Pending
+// حالة مؤقتة تحجز السعة أثناء عملية الدخول فقط.
+// التصريح بالدخول مرتبط بالرقم الجامعي وليس بالمركبة (لا ملكية للمركبات).
 // وتُحسب السعة دائمًا من السجلات الفعلية وليس من عدادات محفوظة، لذلك
 // تبقى صحيحة بعد إعادة التشغيل وبعد إضافة المواقف أو حذفها.
 // =====================================================================
@@ -371,32 +375,46 @@ bool chooseFloorAndType(const SystemData& data, bool hasPermit, int& floorNumber
 // ---------------------------------------------------------------------
 // createPendingAssignment: إنشاء تخصيص Pending بعد إعادة التحقق من كل
 // الشروط (حتى لو تحققت منها الشاشات السابقة؛ هذه آخر نقطة قبل فتح البوابة).
-// القيمة المرجعة: true فقط إذا أُنشئ التخصيص وحُفظ في الملف بنجاح.
+// المعاملات: plate و vehicleType = المركبة التي يقودها الطالب في هذه الزيارة.
+// القيمة المرجعة: true فقط إذا حُفظ سجل المركبة والتخصيص في الملفات بنجاح.
+//
+// شروط الدخول المعتمدة (لا يوجد شرط ملكية ولا تسجيل مسبق للمركبة):
+//   1) الطالب ليس لديه تخصيص نشط      2) المركبة ليس لها تخصيص نشط
+//   3) الطابق والنوع صحيحان والطالب مؤهل للنوع   4) توجد سعة متاحة فعلًا
+//   5) يوجد مكان في المصفوفات
+//
+// خطوات الحفظ وترتيبها (مهم لسلامة البيانات):
+//   أ) سجل المركبة: إن كانت جديدة نضيفها، وإن كانت موجودة نحدّث نوعها
+//      و lastStudentID (معلومة فقط، ليست ملكية).
+//   ب) نضيف التخصيص Pending في الذاكرة.
+//   ج) نحفظ ملف المركبات أولًا ثم ملف التخصيصات.
+//      لماذا هذا الترتيب؟ لو نجح حفظ المركبات وفشل حفظ التخصيصات، فإن ما
+//      بقي في ملف المركبات مجرد سجل لوحة ونوع لا يضر أحدًا، أما العكس
+//      فيترك تخصيصًا لمركبة غير موجودة في السجلات.
+//   د) إذا فشل أي حفظ نتراجع عن كل شيء في الذاكرة، ولا تُفتح البوابة.
 // ---------------------------------------------------------------------
-bool createPendingAssignment(SystemData& data, int studentIndex, int vehicleIndex,
-                             int floorNumber, string type)
+bool createPendingAssignment(SystemData& data, int studentIndex, string plate,
+                             string vehicleType, int floorNumber, string type)
 {
     const Student& student = data.students[studentIndex];
-    const Vehicle& vehicle = data.vehicles[vehicleIndex];
 
-    // 1) ملكية المركبة
-    if (vehicle.studentID != student.studentID)
-    {
-        printError("This vehicle is not registered under your Student ID.");
-        return false;
-    }
-    // 2) لا يوجد تخصيص نشط للطالب أو للمركبة
+    // 1) و 2) تخصيص نشط واحد فقط لكل طالب ولكل مركبة
     if (findActiveAssignmentByStudent(data, student.studentID) != -1)
     {
         printError("You already have an active parking assignment.");
         return false;
     }
-    if (findActiveAssignmentByPlate(data, vehicle.plateNumber) != -1)
+    if (findActiveAssignmentByPlate(data, plate) != -1)
     {
-        printError("This vehicle already has an active parking assignment.");
+        printError("Vehicle " + plate + " already has an active parking assignment.");
         return false;
     }
-    // 3) صحة الطابق والنوع والأهلية
+    // 3) صحة البيانات والأهلية
+    if (!isValidPlate(plate) || !isValidVehicleType(vehicleType))
+    {
+        printError("Invalid vehicle details.");
+        return false;
+    }
     if (floorNumber < 1 || floorNumber > NUMBER_OF_FLOORS || !isValidParkingType(type))
     {
         printError("Invalid floor or parking type.");
@@ -413,18 +431,41 @@ bool createPendingAssignment(SystemData& data, int studentIndex, int vehicleInde
         printError("No " + type + " capacity is left on Floor " + twoDigits(floorNumber) + ".");
         return false;
     }
-    // 5) حدود المصفوفة
+    // 5) حدود المصفوفات
+    int vehicleIndex = findVehicleByPlate(data.vehicles, data.vehicleCount, plate);
+    bool isNewVehicle = (vehicleIndex == -1);
+    if (isNewVehicle && data.vehicleCount >= MAX_VEHICLES)
+    {
+        printError("Vehicle record storage is full. Entry cannot be recorded.");
+        return false;
+    }
     if (data.assignmentCount >= MAX_ASSIGNMENTS)
     {
         printError("Assignment storage is full. Entry cannot be recorded.");
         return false;
     }
 
-    // إنشاء السجل: لا يوجد parkingID فعلي بعد، لذلك نضع "-"
+    // أ) سجل المركبة (مع نسخة احتياطية للتراجع إذا كانت موجودة)
+    Vehicle oldVehicle;
+    if (isNewVehicle)
+    {
+        vehicleIndex = data.vehicleCount;
+        data.vehicleCount++;
+    }
+    else
+    {
+        oldVehicle = data.vehicles[vehicleIndex];
+    }
+    data.vehicles[vehicleIndex].plateNumber   = plate;
+    data.vehicles[vehicleIndex].vehicleType   = vehicleType;
+    data.vehicles[vehicleIndex].lastStudentID = student.studentID;
+
+    // ب) التخصيص: لا يوجد parkingID فعلي بعد، لذلك نضع "-"
     ParkingAssignment assignment;
     assignment.assignmentID         = getNextAssignmentID(data);
     assignment.studentID            = student.studentID;
-    assignment.plateNumber          = vehicle.plateNumber;
+    assignment.plateNumber          = plate;
+    assignment.vehicleType          = vehicleType;
     assignment.floorNumber          = floorNumber;
     assignment.parkingType          = type;
     assignment.parkingID            = EMPTY_FIELD;
@@ -437,20 +478,32 @@ bool createPendingAssignment(SystemData& data, int studentIndex, int vehicleInde
     data.assignments[data.assignmentCount] = assignment;
     data.assignmentCount++;
 
-    // لا تُفتح البوابة إلا بعد نجاح الحفظ (القاعدة 24)
-    if (!saveParkingAssignments(data))
+    // ج) و د) الحفظ؛ لا تُفتح البوابة إلا بعد نجاحه (القاعدة 24)
+    bool saved = saveVehicles(data) && saveParkingAssignments(data);
+    if (!saved)
     {
-        data.assignmentCount--;   // تراجع: الحجز لم يُحفظ فلا نعتبره موجودًا
-        printError("Could not save the parking assignment. Entry was NOT granted.");
+        data.assignmentCount--;               // تراجع عن التخصيص
+        if (isNewVehicle)
+            data.vehicleCount--;              // تراجع عن المركبة الجديدة
+        else
+            data.vehicles[vehicleIndex] = oldVehicle;
+        saveVehicles(data);                   // محاولة إعادة ملف المركبات كما كان
+        printError("Could not save the parking entry. Entry was NOT granted.");
         return false;
     }
     return true;
 }
 
 // ---------------------------------------------------------------------
-// enterParkingBuilding: مسار "Enter Parking Building" كاملًا.
-//   تخصيص نشط؟ -> فحص سريع للسعة -> اختيار/تسجيل مركبة -> اقتراح الطابق
-//   -> إعادة فحص وإنشاء Pending -> حفظ -> بطاقة الدخول وفتح البوابة
+// enterParkingBuilding: مسار "Enter Parking Building" كاملًا، بالتسلسل المعتمد:
+//   1) الرقم الجامعي تم التحقق منه في شاشة الدخول، والتصريح معروف تلقائيًا
+//   2) لا يوجد تخصيص نشط للطالب + فحص سريع لوجود سعة مناسبة
+//   3) بيانات المركبة الحالية (لوحة + نوع)
+//   4) اقتراح أقرب طابق مناسب من الطابق 1، أو اختيار طابق آخر متاح
+//   5) حجز سعة واحدة (Pending) وحفظها
+//   6) بطاقة الدخول دون رقم موقف، ثم محاكاة فتح البوابة
+//   7) محاكاة الوقوف داخل الطابق
+//   8) الانتقال مباشرة وإلزاميًا إلى Confirm Parking Location
 // ---------------------------------------------------------------------
 void enterParkingBuilding(SystemData& data, int studentIndex)
 {
@@ -462,13 +515,13 @@ void enterParkingBuilding(SystemData& data, int studentIndex)
     {
         printError("You already have an active parking assignment:");
         displayAssignmentDetails(data.assignments[active]);
-        printInfo("Use Confirm Parking Location, Find My Vehicle, or Exit Parking Building.");
+        printInfo("Use Find My Vehicle or Exit Parking Building.");
         closeGate();
         return;
     }
 
-    // فحص سريع قبل طلب المركبة: إذا لم توجد أي سعة مناسبة لهذا الطالب نخبره
-    // مباشرة، بدل أن نطلب منه تسجيل مركبة ثم نرفض دخوله.
+    // فحص سريع قبل طلب بيانات المركبة: إذا لم توجد أي سعة مناسبة لهذا
+    // الطالب نخبره مباشرة، بدل أن يكتب بيانات مركبته ثم يُرفض دخوله.
     int testFloor = -1;
     string testType;
     if (!recommendForStudent(data, student.hasAccessiblePermit, testFloor, testType))
@@ -480,15 +533,13 @@ void enterParkingBuilding(SystemData& data, int studentIndex)
         return;
     }
 
-    int vehicleIndex = chooseVehicleForEntry(data, student.studentID);
-    if (vehicleIndex == -1)
+    string plate, vehicleType;
+    if (!readEntryVehicle(data, plate, vehicleType))
     {
-        printInfo("No vehicle selected. Entry cancelled.");
+        printInfo("Entry cancelled. No data was changed.");
         closeGate();
         return;
     }
-    cout << "\n  Selected vehicle: " << data.vehicles[vehicleIndex].plateNumber
-         << " (" << data.vehicles[vehicleIndex].vehicleType << ")\n";
 
     int floorNumber = -1;
     string type;
@@ -498,14 +549,19 @@ void enterParkingBuilding(SystemData& data, int studentIndex)
         return;
     }
 
-    if (!createPendingAssignment(data, studentIndex, vehicleIndex, floorNumber, type))
+    if (!createPendingAssignment(data, studentIndex, plate, vehicleType, floorNumber, type))
     {
         closeGate();
         return;
     }
 
     // التخصيص الجديد هو آخر عنصر في المصفوفة
-    displayEntryConfirmation(data.assignments[data.assignmentCount - 1]);
+    const ParkingAssignment& newAssignment = data.assignments[data.assignmentCount - 1];
+    displayEntryConfirmation(newAssignment);
+    simulateParking(newAssignment);
+
+    // تسجيل رقم الموقف إلزامي: لا نعود إلى القائمة قبل التأكيد أو الإلغاء الصريح
+    confirmParkingLocation(data, studentIndex);
 }
 
 // ---------------------------------------------------------------------
@@ -518,6 +574,7 @@ void displayEntryConfirmation(const ParkingAssignment& assignment)
     cout << "\n";
     printField("Student ID", assignment.studentID);
     printField("Plate Number", assignment.plateNumber);
+    printField("Vehicle Type", assignment.vehicleType);
     printField("Building ID", BUILDING_ID);
     printField("Selected Floor", twoDigits(assignment.floorNumber));
     printField("Parking Type", assignment.parkingType);
@@ -529,9 +586,21 @@ void displayEntryConfirmation(const ParkingAssignment& assignment)
     printCentered("Please park in an available space");
     printCentered("of your selected parking type.");
     cout << "\n";
-    printCentered("Confirm your actual parking location");
-    printCentered("after parking (Main Menu > 2).");
+    printCentered("You must confirm your actual parking");
+    printCentered("number right after parking.");
     printLine('=');
+}
+
+// ---------------------------------------------------------------------
+// simulateParking: محاكاة نصية لقيادة الطالب إلى الطابق ووقوفه.
+// لا توجد حساسات أو كاميرات أو GPS؛ الطالب هو من يخبر النظام برقم موقفه.
+// ---------------------------------------------------------------------
+void simulateParking(const ParkingAssignment& assignment)
+{
+    cout << "\n";
+    printInfo("Simulation: driving to Floor " + twoDigits(assignment.floorNumber) + " ...");
+    printInfo("Park in any free " + assignment.parkingType + " space on this floor and");
+    printInfo("read the space number written on the ground.");
 }
 
 // محاكاة نصية فقط؛ لا يوجد تحكم حقيقي بأي بوابة.
@@ -598,42 +667,53 @@ string validateParkingConfirmation(const SystemData& data, int assignmentIndex,
 }
 
 // ---------------------------------------------------------------------
-// confirmParkingLocation: خدمة "Confirm Parking Location".
-// يقبل رقم الموقف (مثل 7) فيكوّن المعرف من طابق التخصيص، أو المعرف الكامل.
-// الإدخال الخاطئ لا يلغي حالة Pending؛ نعرض الخطأ ونسمح بالمحاولة مجددًا.
+// confirmParkingLocation: شاشة "Confirm Parking Location" الإلزامية.
+// تُستدعى مباشرة بعد فتح البوابة، أو عند عودة طالب لديه تخصيص Pending.
+//
+// الحلقة لا تنتهي إلا بإحدى نتيجتين صريحتين:
+//   - تأكيد رقم موقف صحيح وحفظه   -> الحالة Parked
+//   - إلغاء صريح للدخول وتأكيده    -> الحالة Released (تعود السعة)
+// لا يوجد خيار "رجوع إلى القائمة"؛ هذا يطبق قرار إلزامية تسجيل رقم الموقف.
+// الإدخال الخاطئ أو فشل الحفظ لا يلغي Pending؛ نعرض الخطأ ونعيد السؤال.
+// إذا أُغلق البرنامج هنا، يبقى Pending محفوظًا ويُستكمل عند الدخول التالي.
 // ---------------------------------------------------------------------
 void confirmParkingLocation(SystemData& data, int studentIndex)
 {
-    printTitle("CONFIRM PARKING LOCATION");
     const Student& student = data.students[studentIndex];
-
     int a = findActiveAssignmentByStudent(data, student.studentID);
-    if (a == -1)
-    {
-        printError("You have no active parking entry.");
-        printInfo("Use Enter Parking Building first.");
-        return;
-    }
-    if (data.assignments[a].status == STATUS_PARKED)
-    {
-        printInfo("Your parking location is already confirmed.");
-        printField("Location", data.assignments[a].parkingID);
-        return;
-    }
+    if (a == -1 || data.assignments[a].status != STATUS_PENDING)
+        return;   // لا يوجد ما يحتاج تأكيدًا
 
+    cout << "\n";
+    printLine('=');
+    printCentered("CONFIRM PARKING LOCATION");
+    printLine('=');
+    printField("Plate Number", data.assignments[a].plateNumber);
     printField("Building", BUILDING_ID);
     printField("Floor", twoDigits(data.assignments[a].floorNumber));
     printField("Type", data.assignments[a].parkingType);
     cout << "\n";
+    printInfo("Confirming your parking number is required to complete your entry.");
 
     while (true)
     {
         string input = readLine("Enter your actual parking number (1-" + to_string(MAX_SPACES_PER_FLOOR) +
-                                "), full Parking ID, or 0 to go back: ");
-        if (input == "0")
+                                ") or full Parking ID, or C to cancel this entry: ");
+
+        // الإلغاء الصريح: نطلب تأكيدًا ثانيًا حتى لا يُلغى الحجز بالخطأ
+        if (toUpperCase(input) == "C")
         {
-            printInfo("No changes made. Your entry is still Pending.");
-            return;
+            if (readYesNo("Cancel your entry and leave the building? The reserved capacity "
+                          "will be returned. (Y/N): "))
+            {
+                if (cancelPendingAssignment(data, a))
+                    return;
+            }
+            else
+            {
+                printInfo("Your entry is still Pending. Please enter your parking number.");
+            }
+            continue;
         }
 
         // تكوين المعرف: رقم فقط -> نستخدم طابق التخصيص، وإلا نعتبره معرفًا كاملًا
@@ -661,7 +741,9 @@ void confirmParkingLocation(SystemData& data, int studentIndex)
             continue;
         }
 
-        // كل الشروط صحيحة: نطبق التغيير مع الاحتفاظ بنسخة للتراجع
+        // كل الشروط صحيحة: نطبق التغيير مع الاحتفاظ بنسخة للتراجع.
+        // لاحظ: لا نغير أي عداد سعة. التخصيص نفسه انتقل من Pending إلى Parked،
+        // فينقص Pending واحدًا ويزيد Parked واحدًا وتبقى السعة المتاحة كما هي.
         int spaceIndex = findParkingSpace(data.spaces, data.spaceCount, parkingID);
         ParkingAssignment backup = data.assignments[a];
 
@@ -676,7 +758,7 @@ void confirmParkingLocation(SystemData& data, int studentIndex)
             data.assignments[a] = backup;
             data.spaces[spaceIndex].isAvailable = true;
             printError("Could not save the assignment. Location NOT confirmed; entry is still Pending.");
-            return;
+            continue;
         }
         // ملف المواقف نسخة مساعدة تُعاد مزامنتها عند التشغيل إذا فشل حفظها
         if (!saveParkingSpaces(data))
@@ -685,14 +767,72 @@ void confirmParkingLocation(SystemData& data, int studentIndex)
         const ParkingSpace& space = data.spaces[spaceIndex];
         cout << "\n";
         printSuccess("Parking Location Confirmed.");
+        printField("Plate Number", data.assignments[a].plateNumber);
         printField("Building", BUILDING_ID);
         printField("Floor", twoDigits(space.floorNumber));
         printField("Parking", "P" + twoDigits(space.parkingNumber));
         printField("Location", space.parkingID);
         printField("Status", STATUS_PARKED);
-        printSuccess("Location saved successfully.");
+        printSuccess("Location saved successfully. Your entry is complete.");
         return;
     }
+}
+
+// ---------------------------------------------------------------------
+// cancelPendingAssignment: إلغاء صريح لتخصيص Pending (لم يستخدم الطالب
+// الموقف أو غادر قبل الوقوف). تعود السعة تلقائيًا لأن التخصيص لم يعد
+// Pending، فلا يُحسب في getCapacityInfo. لا يوجد موقف فعلي يحتاج تحريرًا.
+// القيمة المرجعة: true فقط إذا حُفظ الإلغاء فعليًا.
+// ---------------------------------------------------------------------
+bool cancelPendingAssignment(SystemData& data, int assignmentIndex)
+{
+    ParkingAssignment backup = data.assignments[assignmentIndex];
+    data.assignments[assignmentIndex].status          = STATUS_RELEASED;
+    data.assignments[assignmentIndex].releaseDateTime = getCurrentDateTime();
+
+    if (!saveParkingAssignments(data))
+    {
+        data.assignments[assignmentIndex] = backup;   // تراجع
+        printError("Could not save the cancellation. Your entry is still Pending.");
+        return false;
+    }
+
+    const ParkingAssignment& cancelled = data.assignments[assignmentIndex];
+    cout << "\n";
+    printLine('=');
+    printCentered("ENTRY CANCELLED");
+    printLine('=');
+    printField("Plate Number", cancelled.plateNumber);
+    printField("Building", BUILDING_ID);
+    printField("Floor", twoDigits(cancelled.floorNumber));
+    printField("Parking", "Not confirmed (reserved capacity returned)");
+    cout << "\n";
+    printField("Status", cancelled.status);
+    openGate();
+    printCentered("Please exit the building. Thank you.");
+    printLine('=');
+    return true;
+}
+
+// ---------------------------------------------------------------------
+// resumePendingEntry: تُستدعى قبل عرض قائمة الطالب.
+// إذا أُغلق البرنامج قبل تأكيد الموقف، يبقى التخصيص Pending محفوظًا في
+// الملف. عند دخول الطالب مجددًا نُلزمه باستكماله (تأكيد الرقم) أو إلغائه،
+// ولا نعرض القائمة قبل ذلك. لا نلغي Pending تلقائيًا بمرور الوقت.
+// ---------------------------------------------------------------------
+void resumePendingEntry(SystemData& data, int studentIndex)
+{
+    int a = findActiveAssignmentByStudent(data, data.students[studentIndex].studentID);
+    if (a == -1 || data.assignments[a].status != STATUS_PENDING)
+        return;
+
+    cout << "\n";
+    printWarning("You have an unfinished parking entry from " + data.assignments[a].entryDate + " " +
+                 data.assignments[a].entryTime + ".");
+    printWarning("Actual parking number has not been confirmed yet.");
+    printInfo("You must confirm your parking number or cancel the entry before");
+    printInfo("using other services.");
+    confirmParkingLocation(data, studentIndex);
 }
 
 // =====================================================================
@@ -701,48 +841,33 @@ void confirmParkingLocation(SystemData& data, int studentIndex)
 
 // ---------------------------------------------------------------------
 // findMyVehicle: آلية البحث:
-//   1) نجمع مركبات الطالب الحالي فقط (لا يمكن البحث عن مركبات الآخرين).
-//   2) نبحث عن تخصيصه النشط.
-//   3) Parked  -> نعرض المبنى والطابق والموقف (من الرقم الذي سجله الطالب).
-//      Pending -> نعرض المبنى والطابق فقط؛ لا نخترع موقعًا غير مؤكد.
-//      لا شيء  -> المركبة مسجلة لكنها غير متوقفة.
+//   1) نبحث عن التخصيص النشط للطالب الحالي فقط (لا يمكن البحث عن مركبات
+//      الآخرين، وهذا يحمي الخصوصية).
+//   2) Parked  -> نعرض اللوحة والمبنى والطابق ورقم الموقف (من الرقم الذي
+//      سجله الطالب، وليس من تتبع حقيقي).
+//      Pending -> لا نخترع موقعًا؛ نعرض الطابق فقط (حالة احتياطية، لأن
+//      القائمة لا تظهر أصلًا قبل استكمال Pending).
+//      لا شيء  -> لا توجد مركبة متوقفة باسمه.
 // ---------------------------------------------------------------------
 void findMyVehicle(const SystemData& data, int studentIndex)
 {
     printTitle("FIND MY VEHICLE");
     const Student& student = data.students[studentIndex];
 
-    int myVehicles[MAX_VEHICLES];
-    int count = getStudentVehicles(data, student.studentID, myVehicles);
-    if (count == 0)
-    {
-        printError("No Registered Vehicle Found.");
-        return;
-    }
-
     int a = findActiveAssignmentByStudent(data, student.studentID);
     if (a == -1)
     {
-        printInfo("Vehicle registered, but not");
-        printInfo("currently parked.");
-        displayVehicleList(data, myVehicles, count);
+        printInfo("No vehicle is currently parked under your Student ID.");
         return;
     }
 
     const ParkingAssignment& assignment = data.assignments[a];
-
     if (assignment.status == STATUS_PENDING)
     {
-        printField("Student ID", assignment.studentID);
         printField("Plate Number", assignment.plateNumber);
         printField("Building ID", BUILDING_ID);
         printField("Floor", twoDigits(assignment.floorNumber));
-        printField("Parking Type", assignment.parkingType);
-        printField("Status", assignment.status);
-        cout << "\n";
-        printWarning("Actual parking number has not");
-        printWarning("been confirmed yet.");
-        printInfo("Use Confirm Parking Location after parking.");
+        printWarning("Actual parking number has not been confirmed yet.");
         return;
     }
 
@@ -755,6 +880,7 @@ void findMyVehicle(const SystemData& data, int studentIndex)
     printLine('=');
     printField("Student ID", assignment.studentID);
     printField("Plate Number", assignment.plateNumber);
+    printField("Vehicle Type", assignment.vehicleType);
     printField("Building ID", BUILDING_ID);
     printField("Floor", twoDigits(assignment.floorNumber));
     printField("Parking", "P" + twoDigits(parkingNumber));
@@ -774,11 +900,11 @@ void findMyVehicle(const SystemData& data, int studentIndex)
 // =====================================================================
 
 // ---------------------------------------------------------------------
-// exitParkingBuilding: تحرير التخصيص النشط.
-//   Parked  : نحرر الموقف الفعلي ونغلق التخصيص Released.
-//   Pending : نلغي الحجز (Released) وتعود السعة دون تحرير أي موقف فعلي.
-// عودة السعة تحدث تلقائيًا: التخصيص لم يعد Pending/Parked فلا يُحسب في
+// exitParkingBuilding: تحرير التخصيص Parked عند المغادرة.
+// نحرر الموقف الفعلي ونغلق التخصيص Released ونحفظ.
+// عودة السعة تحدث تلقائيًا: التخصيص لم يعد Parked فلا يُحسب في
 // getCapacityInfo. لا نحتاج إلى أي عداد نزيده يدويًا.
+// (إلغاء Pending يتم من شاشة التأكيد الإلزامية عبر cancelPendingAssignment.)
 // ملاحظة: Logout لا يستدعي هذه الدالة؛ الخروج من البرنامج لا يحرر الموقف.
 // ---------------------------------------------------------------------
 void exitParkingBuilding(SystemData& data, int studentIndex)
@@ -793,29 +919,27 @@ void exitParkingBuilding(SystemData& data, int studentIndex)
         printInfo("No parking space was changed.");
         return;
     }
+    if (data.assignments[a].status != STATUS_PARKED)
+    {
+        // حالة احتياطية: Pending يُستكمل أو يُلغى من شاشة التأكيد الإلزامية
+        printError("Your entry is not confirmed yet. Confirm or cancel it first.");
+        return;
+    }
 
     displayAssignmentDetails(data.assignments[a]);
-    bool wasParked = (data.assignments[a].status == STATUS_PARKED);
-
-    string question = wasParked ? "Confirm departure and release this parking space? (Y/N): "
-                                : "Cancel your entry and return the reserved capacity? (Y/N): ";
-    if (!readYesNo(question))
+    if (!readYesNo("Confirm departure and release this parking space? (Y/N): "))
     {
-        printInfo("No changes made. Your assignment is still " + data.assignments[a].status + ".");
+        printInfo("No changes made. Your assignment is still Parked.");
         return;
     }
 
     ParkingAssignment backup = data.assignments[a];
-    int spaceIndex = -1;
+    int spaceIndex = findParkingSpace(data.spaces, data.spaceCount, data.assignments[a].parkingID);
+    if (spaceIndex != -1)
+        data.spaces[spaceIndex].isAvailable = true;
+    else
+        printWarning("Parking space record not found; the assignment will still be released.");
 
-    if (wasParked)
-    {
-        spaceIndex = findParkingSpace(data.spaces, data.spaceCount, data.assignments[a].parkingID);
-        if (spaceIndex != -1)
-            data.spaces[spaceIndex].isAvailable = true;
-        else
-            printWarning("Parking space record not found; the assignment will still be released.");
-    }
     data.assignments[a].status          = STATUS_RELEASED;
     data.assignments[a].releaseDateTime = getCurrentDateTime();
 
@@ -827,27 +951,21 @@ void exitParkingBuilding(SystemData& data, int studentIndex)
         printError("Could not save the assignment. Parking was NOT released.");
         return;
     }
-    if (wasParked && !saveParkingSpaces(data))
+    if (!saveParkingSpaces(data))
         printWarning("Parking space file not updated; availability will be rebuilt at next start.");
 
     const ParkingAssignment& released = data.assignments[a];
+    int floorNumber = 0, parkingNumber = 0;
+    parseParkingID(released.parkingID, floorNumber, parkingNumber);
+
     cout << "\n";
     printLine('=');
-    printCentered(wasParked ? "PARKING RELEASED" : "ENTRY CANCELLED");
+    printCentered("PARKING RELEASED");
     printLine('=');
     printField("Plate Number", released.plateNumber);
     printField("Building", BUILDING_ID);
     printField("Floor", twoDigits(released.floorNumber));
-    if (wasParked)
-    {
-        int floorNumber = 0, parkingNumber = 0;
-        parseParkingID(released.parkingID, floorNumber, parkingNumber);
-        printField("Parking", "P" + twoDigits(parkingNumber));
-    }
-    else
-    {
-        printField("Parking", "Not confirmed (reserved capacity returned)");
-    }
+    printField("Parking", "P" + twoDigits(parkingNumber));
     cout << "\n";
     printField("Status", released.status);
     openGate();
@@ -862,6 +980,7 @@ void displayAssignmentDetails(const ParkingAssignment& assignment)
 {
     printField("Assignment ID", to_string(assignment.assignmentID));
     printField("Plate Number", assignment.plateNumber);
+    printField("Vehicle Type", assignment.vehicleType);
     printField("Building", BUILDING_ID);
     printField("Floor", twoDigits(assignment.floorNumber));
     printField("Parking Type", assignment.parkingType);
@@ -872,7 +991,7 @@ void displayAssignmentDetails(const ParkingAssignment& assignment)
 
 // ---------------------------------------------------------------------
 // displayActiveAssignmentSummary: سطر تذكير عند تسجيل الدخول إذا كان لدى
-// الطالب تخصيص نشط (يساعده على تذكر تأكيد الموقف أو مكان سيارته).
+// الطالب تخصيص نشط.
 // ---------------------------------------------------------------------
 void displayActiveAssignmentSummary(const SystemData& data, string studentID)
 {
@@ -885,5 +1004,5 @@ void displayActiveAssignmentSummary(const SystemData& data, string studentID)
         printInfo("Active parking: " + assignment.plateNumber + " is Parked at " + assignment.parkingID + ".");
     else
         printInfo("Active parking: " + assignment.plateNumber + " is Pending on Floor " +
-                  twoDigits(assignment.floorNumber) + " (location not confirmed).");
+                  twoDigits(assignment.floorNumber) + " (parking number not confirmed).");
 }

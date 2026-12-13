@@ -131,8 +131,9 @@ int studentAccessScreen(const SystemData& data)
 
 // ---------------------------------------------------------------------
 // displayStudentMenu: تعرض قائمة الخدمات للطالب الحالي.
-// رتبنا الخيارات حسب دورة الوقوف: دخول -> تأكيد الموقف -> العثور -> مغادرة،
-// ثم خدمات المعلومات. خدمات التأكيد والعثور لا تتطلب دخولًا جديدًا.
+// رتبنا الخيارات حسب دورة الوقوف: دخول (مع تأكيد إلزامي للموقف) -> العثور
+// -> مغادرة، ثم سجلات المركبات وخدمات المعلومات.
+// لا يوجد خيار منفصل لتأكيد الموقف: التأكيد جزء إلزامي من عملية الدخول.
 // ---------------------------------------------------------------------
 void displayStudentMenu(const SystemData& data, int studentIndex)
 {
@@ -144,16 +145,15 @@ void displayStudentMenu(const SystemData& data, int studentIndex)
     printLine('-');
     cout << "  PARKING\n";
     cout << "   1. Enter Parking Building\n";
-    cout << "   2. Confirm Parking Location\n";
-    cout << "   3. Find My Vehicle\n";
-    cout << "   4. Exit Parking Building\n";
+    cout << "   2. Find My Vehicle\n";
+    cout << "   3. Exit Parking Building\n";
     cout << "  VEHICLES\n";
-    cout << "   5. Manage My Vehicles\n";
+    cout << "   4. Vehicle Records\n";
     cout << "  INFORMATION\n";
-    cout << "   6. View Available Floors\n";
-    cout << "   7. View Parking Map\n";
-    cout << "   8. Search Parking Space\n";
-    cout << "   9. View Parking Statistics\n";
+    cout << "   5. View Available Floors\n";
+    cout << "   6. View Parking Map\n";
+    cout << "   7. Search Parking Space\n";
+    cout << "   8. View Parking Statistics\n";
     cout << "\n   0. Logout\n";
     printLine('-');
 }

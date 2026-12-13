@@ -27,7 +27,7 @@ SmartCampusParkingSystem/
 ├── src/                      C++ source files (one file per functional module)
 │   ├── main.cpp              program start, access loop, student menu
 │   ├── StudentAccess.cpp     Student ID check, permit detection, student menu
-│   ├── VehicleManagement.cpp add / update / delete / search / select vehicles
+│   ├── VehicleManagement.cpp vehicle of each visit + vehicle records (add / update / delete / search)
 │   ├── ParkingManagement.cpp Parking ID, initial layout, space search, Maintenance Mode
 │   ├── ParkingAssignment.cpp capacity, floor recommendation, Pending/Parked/Released,
 │   │                         gate simulation, Find My Vehicle, exit
@@ -44,7 +44,7 @@ SmartCampusParkingSystem/
 │   ├── parking_spaces.txt    250 spaces (F1–F5: P01–P40 Standard, P41–P50 Accessible)
 │   └── parking_assignments.txt empty at first
 ├── tests/
-│   ├── run_tests.sh          90 automated console test cases (+ 49 unit tests)
+│   ├── run_tests.sh          100 automated console test cases (+ 56 unit tests)
 │   ├── unit_tests.cpp        unit tests of the core logic
 │   ├── fixtures/             separate TEST data folders (never the operating data)
 │   └── results/              Test_Results.md + full output of every test case
@@ -114,24 +114,30 @@ Enter your Student ID:
 - Empty or wrongly formatted input (not 9 digits) is rejected; after 3 attempts access is denied.
 
 ### Student menu
+Entry depends on the **Student ID only**. There is no vehicle ownership, no pre-registration and no limit on the
+number of vehicles: at every entry the student types the plate and type of the vehicle being driven (own car,
+a parent's car, a rented car). A vehicle cannot have two active assignments, and a student cannot either.
+
 | # | Service | What it does |
 |---|---|---|
-| 1 | Enter Parking Building | Select or register a vehicle → floor table → recommended floor (accept / other floor / switch type for permit holders) → **Pending** assignment saved → entry card, **GATE OPEN** |
-| 2 | Confirm Parking Location | Enter the number of the space you parked in (e.g. `7`) or the full ID (`B01-F03-P07`) → **Parked** |
-| 3 | Find My Vehicle | Shows building / floor / space; Pending shows only the floor; optional map with your space marked `**` |
-| 4 | Exit Parking Building | Releases a Parked space or cancels a Pending entry → **Released**, capacity returns |
-| 5 | Manage My Vehicles | Display, Add, Update (type or plate), Delete, Search — **own vehicles only** |
-| 6 | View Available Floors | Available capacity per floor for *this* student (Blocked / Unavailable for you / Available) |
-| 7 | View Parking Map | 5 × 10 map per floor: `SA` `SO` `DA` `DO` `DX` `**` `--` |
-| 8 | Search Parking Space | By Parking ID or by floor + number; never shows the owner of a parked vehicle |
-| 9 | View Parking Statistics | Totals, Pending, available capacity, occupancy rate, capacity utilization, per-floor table |
+| 1 | Enter Parking Building | Plate + type of today's vehicle → floor table → recommended floor (accept / other floor / switch type for permit holders) → **Pending** saved → entry card, **GATE OPEN** → simulated parking → **mandatory** Confirm Parking Location: type the space number (e.g. `7`) or full ID (`B01-F03-P07`) → **Parked**. The only other way out is `C` + `Y` (cancel; capacity returns). |
+| 2 | Find My Vehicle | From your active assignment: plate, type, building, floor, space; optional map with your space marked `**`. An unconfirmed number is never invented. |
+| 3 | Exit Parking Building | Releases a Parked space → **Released**, capacity returns |
+| 4 | Vehicle Records | My Vehicles and Visits (from your own assignments), Add, Update, Delete, Search. Records with an active visit are locked; past visits keep their own plate/type copy. Not required for entry. |
+| 5 | View Available Floors | Available capacity per floor for *this* student (Blocked / Unavailable for you / Available) |
+| 6 | View Parking Map | 5 × 10 map per floor: `SA` `SO` `DA` `DO` `DX` `**` `--` |
+| 7 | Search Parking Space | By Parking ID or by floor + number; never shows who parked there |
+| 8 | View Parking Statistics | Totals, Pending, available capacity, occupancy rate, capacity utilization, per-floor table |
 | 0 | Logout | Ends the session **only**; the parking assignment is kept |
+
+If the program is closed before the space number is confirmed, the entry stays **Pending**. At the next login the
+student is taken straight back to the confirmation screen (confirm or cancel). Pending is never cancelled by time.
 
 ### Maintenance Mode (technical tool, not a student service)
 At the start screen type `M`, then the key **`CS210-B01`** (defined in `include/Constants.h`; this is a teaching
 safeguard only, not real security). It provides:
 - display spaces (all / available / occupied);
-- add, update the type of, and delete a parking space;
+- add, update (type or location), and delete a parking space;
 - view assignment records;
 - data consistency check with a controlled availability rebuild.
 
@@ -139,17 +145,22 @@ Safety rules applied in Maintenance Mode:
 - an occupied space cannot be deleted or changed;
 - a type's capacity can never drop below its Parked + Pending count;
 - Parking IDs are unique;
-- floors are limited to 1–5 and space numbers to 1–50.
+- floors are limited to 1–5 and space numbers to 1–50;
+- the approved layout is a maximum: at most 40 Standard and 10 Accessible spaces per floor (a space can be deleted
+  and re-added, never exceeded).
 
 ### Suggested 5-minute demonstration
-1. `224000001` → **1** → register `ABC 1234` → accept Floor 01 → see *GATE OPEN*, status Pending.
-2. **6**: Floor 01 now shows 39 available (Pending consumed one capacity).
-3. **2** → `7` → Parked. **6** again: still 39 (no double deduction).
-4. **3** → *VEHICLE FOUND* → `Y` → map with `07:**`.
-5. **0** (logout) → `224000002` (permit) → **6**: sees the Accessible column; **7**: sees `DA` instead of `DX`.
-6. `0` → `M` → `CS210-B01` → **4** → `B01-F01-P07` → refused (occupied).
-7. Restart the program → `224000001` → **3**: the location survived the restart.
-8. **4** → `Y` → *PARKING RELEASED*.
+1. `224000001` → **1** → plate `ABC 1234`, type Sedan → accept Floor 01 → *GATE OPEN*, Pending → confirmation
+   screen appears at once → `7` → Parked.
+2. **5**: Floor 01 shows 39 available (one capacity used, no double deduction after confirmation).
+3. **2** → *VEHICLE FOUND* → `Y` → map with `07:**`.
+4. **0** (logout) → `224000002` (permit) → **5**: sees the Accessible column; **6**: sees `DA` instead of `DX`.
+5. Still as `224000002`: **1** → plate `ABC1234` → refused (the vehicle already has an active assignment) → `0`
+   cancels the entry; nothing is saved.
+6. `0` (logout) → `M` → `CS210-B01` → **4** → `B01-F01-P07` → refused (occupied).
+7. Restart the program → `224000001` → **2**: the location survived the restart.
+8. **3** → `Y` → *PARKING RELEASED*. Then log in as `224000003` and enter with `ABC1234`: allowed, the record is
+   reused (no duplicate).
 
 ---
 
@@ -160,9 +171,9 @@ Each file uses one record per line, fields separated by `|`, `-` for an empty fi
 | File | Format |
 |---|---|
 | `students.txt` | `StudentID|AccessiblePermit(Yes/No)` |
-| `vehicles.txt` | `PlateNumber|VehicleType|StudentID` |
+| `vehicles.txt` | `PlateNumber|VehicleType|LastStudentID` (last user, information only — not ownership) |
 | `parking_spaces.txt` | `ParkingID|FloorNumber|ParkingNumber|ParkingType|Availability` |
-| `parking_assignments.txt` | `AssignmentID|StudentID|PlateNumber|FloorNumber|ParkingType|ParkingID|EntryDate|EntryTime|ConfirmationDateTime|ReleaseDateTime|Status` |
+| `parking_assignments.txt` | `AssignmentID|StudentID|PlateNumber|VehicleType|FloorNumber|ParkingType|ParkingID|EntryDate|EntryTime|ConfirmationDateTime|ReleaseDateTime|Status` |
 
 - Data is saved after every successful change. Each save writes a `.tmp` file first and then replaces the
   original file.
@@ -184,7 +195,7 @@ bash tests/run_tests.sh      # Linux / macOS / Git Bash; Windows: use Git Bash
 - It writes `tests/results/Test_Results.md` in the university table format
   (Test Case | Input | Expected Output | Actual Output | Result).
 
-Latest run: **90/90 console cases passed, 49/49 unit tests passed, 3 cases documented as not tested** (with
+Latest run: **100/100 console cases passed, 56/56 unit tests passed, 3 cases documented as not tested** (with
 reasons). The save-failure tests need Linux (they run the program as a normal user on a read-only folder).
 
 To regenerate the fixtures: `python3 tests/fixtures/make_fixtures.py`.
@@ -197,10 +208,11 @@ To regenerate the fixtures: `python3 tests/fixtures/make_fixtures.py`.
   control. There is no password, and there is no connection to KFU systems.
 - **No real tracking.** The gate is text only, and the location shown is the number the student typed. There are
   no sensors, cameras or GPS.
-- **Pending has no timeout.** An unconfirmed Pending keeps its capacity until the student cancels it from
-  *Exit Parking Building*.
-- **Fixed array sizes.** The limits are 500 students, 500 vehicles, 250 spaces and 2000 assignment records.
-  When the assignment log is full, new entries are refused.
+- **Pending has no timeout** (approved decision). If the program is closed before confirmation, the Pending entry
+  keeps its capacity and the student must confirm or cancel it at the next login.
+- **Fixed array sizes.** The limits are 500 students, 2000 vehicle records, 250 spaces and 2000 assignment
+  records. These are technical array limits, not per-student limits. When an array is full, the operation is
+  refused with a message.
 - **One program instance at a time.** The program does not lock the data files.
 
 ## 7. Documentation index

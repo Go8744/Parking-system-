@@ -4,9 +4,9 @@
 
 ```mermaid
 erDiagram
-    STUDENT ||--o{ VEHICLE : "owns (studentID)"
+    STUDENT ||--o| VEHICLE : "last used by (lastStudentID, info only)"
     STUDENT ||--o{ PARKING_ASSIGNMENT : "has (studentID); max 1 active"
-    VEHICLE ||--o{ PARKING_ASSIGNMENT : "used in (plateNumber); max 1 active"
+    VEHICLE ||--o{ PARKING_ASSIGNMENT : "used in visit (plateNumber); max 1 active"
     PARKING_SPACE ||--o| PARKING_ASSIGNMENT : "occupied by (parkingID); only when Parked"
     STUDENT {
         string studentID PK "9 digits"
@@ -15,7 +15,7 @@ erDiagram
     VEHICLE {
         string plateNumber PK "normalized, e.g. ABC1234"
         string vehicleType "Sedan, SUV, Pickup, Van, Other"
-        string studentID FK
+        string lastStudentID "information only, not ownership"
     }
     PARKING_SPACE {
         string parkingID PK "B01-F03-P07"
@@ -27,7 +27,8 @@ erDiagram
     PARKING_ASSIGNMENT {
         int assignmentID PK
         string studentID FK
-        string plateNumber FK
+        string plateNumber FK "snapshot"
+        string vehicleType "snapshot"
         int floorNumber
         string parkingType
         string parkingID FK "'-' while Pending"
@@ -39,13 +40,19 @@ erDiagram
     }
 ```
 
-The chain is **Student → Vehicle → Parking Assignment → Parking Space → Floor → Building B01**.
+The chain is **Student → Parking Assignment ← Vehicle**, and **Parking Assignment → Parking Space → Floor →
+Building B01**.
+
+**Entry permission depends on the Student ID only.** A vehicle is not owned by a student and does not need to be
+registered in advance. The student types the plate and type of the vehicle being driven at every entry. Any
+registered student may use any vehicle (own car, a parent's car, a rented car), as long as the vehicle has no
+active assignment. The **ParkingAssignment** record is the link between a student and a vehicle for one visit.
 
 Records are linked by shared key values, not by pointers, so they can be saved as plain text. For example,
-`vehicle.studentID == student.studentID`.
+`assignment.plateNumber == vehicle.plateNumber`.
 
 Starting from a Student ID, the system can find:
-- the student's vehicles;
+- the vehicles the student used (from the student's own assignments);
 - the permit;
 - the active assignment;
 - the vehicle in use;
@@ -67,9 +74,10 @@ No name, phone, national ID, medical data or disability type is stored.
 |---|---|---|
 | `plateNumber` | `string` | stored normalized: upper-case, spaces/hyphens removed, 3–10 letters/digits, at least one digit, unique |
 | `vehicleType` | `string` | chosen from a fixed list: Sedan, SUV, Pickup, Van, Other |
-| `studentID` | `string` | taken from the logged-in session, never typed |
+| `lastStudentID` | `string` | the last registered student who used or added the vehicle; taken from the session, never typed. **Information only**: it is never used to check entry or ownership. It covers the official "owner/student ID" field. |
 
-No brand, model or color is stored. A student can have at most 5 vehicles.
+No brand, model or color is stored. There is **no limit** on the number of vehicles a student may use. A plate is
+stored once: entering with a known plate reuses the record instead of creating a duplicate.
 
 ### ParkingSpace
 | Field | Type | Description / validation |
@@ -87,13 +95,17 @@ No brand, model or color is stored. A student can have at most 5 vehicles.
 | Field | Type | Pending | Parked | Released |
 |---|---|---|---|---|
 | `assignmentID` | `int` | ✓ | ✓ | ✓ |
-| `studentID`, `plateNumber` | `string` | ✓ | ✓ | ✓ (snapshot) |
+| `studentID`, `plateNumber`, `vehicleType` | `string` | ✓ | ✓ | ✓ (snapshot) |
 | `floorNumber`, `parkingType` | `int`, `string` | ✓ reserved | ✓ | ✓ |
 | `parkingID` | `string` | `-` | ✓ actual space | ✓ or `-` if cancelled before confirmation |
 | `entryDate`, `entryTime` | `string` | ✓ | ✓ | ✓ |
 | `confirmationDateTime` | `string` | `-` | ✓ | ✓ or `-` |
 | `releaseDateTime` | `string` | `-` | `-` | ✓ |
 | `status` | `string` | `Pending` | `Parked` | `Released` |
+
+`plateNumber` and `vehicleType` are copied into the assignment at entry. Later changes to the vehicle record, or its
+deletion, therefore never change past assignments. A vehicle record with an active assignment cannot be updated or
+deleted.
 
 **Active** means Pending or Parked. No separate `isActive` field is stored, so the two can never contradict each
 other.
@@ -109,8 +121,8 @@ other.
 | Array | Size constant | Value | Behavior when full |
 |---|---|---|---|
 | `students[]` | `MAX_STUDENTS` | 500 | extra lines in the file are skipped with a warning |
-| `vehicles[]` | `MAX_VEHICLES` | 500 | registration refused with a message |
-| `spaces[]` | `MAX_PARKING_SPACES` | 250 (= 5 × 50) | adding refused; the 1–50 numbering cannot exceed it anyway |
+| `vehicles[]` | `MAX_VEHICLES` | 2000 (technical array limit, not a per-student limit) | an entry with a new plate is refused with a message; known plates still work (TC-V21) |
+| `spaces[]` | `MAX_PARKING_SPACES` | 250 (= 5 × 50) | adding refused; the approved per-floor limits (40 Standard, 10 Accessible) are also enforced |
 | `assignments[]` | `MAX_ASSIGNMENTS` | 2000 (active + history) | new entry refused; the gate stays closed (TC-FL07) |
 
 Each array has a counter (`studentCount`, …) holding the number of used elements. Loops always run
@@ -121,7 +133,7 @@ Each array has a counter (`studentCount`, …) holding the number of used elemen
 | File | Written by program? | Initial content |
 |---|---|---|
 | `data/students.txt` | **never** | 6 artificial IDs (224000002 and 224000005 have a permit) |
-| `data/vehicles.txt` | after each vehicle change | header only |
+| `data/vehicles.txt` | after a successful entry and each vehicle-record change | header only |
 | `data/parking_spaces.txt` | after confirm / exit / maintenance | 250 lines, all `Available` |
 | `data/parking_assignments.txt` | after entry / confirm / exit | header only |
 
@@ -145,6 +157,11 @@ Example records:
 224000002|Yes
 ABC1234|Sedan|224000001
 B01-F03-P07|3|7|Standard|Occupied
-12|224000001|ABC1234|3|Standard|B01-F03-P07|01/09/2026|08:00|01/09/2026 08:04|-|Parked
-13|224000003|XYZ999|3|Standard|-|01/09/2026|08:10|-|-|Pending
+12|224000001|ABC1234|Sedan|3|Standard|B01-F03-P07|01/09/2026|08:00|01/09/2026 08:04|-|Parked
+13|224000003|XYZ999|SUV|3|Standard|-|01/09/2026|08:10|-|-|Pending
 ```
+
+Record formats:
+- `vehicles.txt`: `PlateNumber|VehicleType|LastStudentID` (3 fields).
+- `parking_assignments.txt`: `ID|StudentID|Plate|VehicleType|Floor|Type|ParkingID|EntryDate|EntryTime|ConfirmTime|ReleaseTime|Status` (12 fields).
+- `parking_spaces.txt`: `ParkingID|Floor|Number|Type|Availability` (5 fields). On load, a floor may not exceed 40 Standard or 10 Accessible spaces.

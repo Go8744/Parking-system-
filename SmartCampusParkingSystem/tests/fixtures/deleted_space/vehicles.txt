@@ -1,2 +1,2 @@
 # TEST DATA
-# Format: PlateNumber|VehicleType|StudentID
+# Format: PlateNumber|VehicleType|LastStudentID

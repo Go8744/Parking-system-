@@ -17,9 +17,9 @@ BASE_STUDENTS = [("224000001", "No"), ("224000002", "Yes"), ("224000003", "No"),
                  ("224000004", "No"), ("224000005", "Yes"), ("224000006", "No")]
 
 STUDENT_HEADER = "# TEST DATA - artificial Student IDs\n# Format: StudentID|AccessiblePermit (Yes/No)\n"
-VEHICLE_HEADER = "# TEST DATA\n# Format: PlateNumber|VehicleType|StudentID\n"
+VEHICLE_HEADER = "# TEST DATA\n# Format: PlateNumber|VehicleType|LastStudentID\n"
 SPACE_HEADER = "# TEST DATA\n# Format: ParkingID|FloorNumber|ParkingNumber|ParkingType|Availability\n"
-ASSIGN_HEADER = ("# TEST DATA\n# Format: AssignmentID|StudentID|PlateNumber|FloorNumber|ParkingType|ParkingID|"
+ASSIGN_HEADER = ("# TEST DATA\n# Format: AssignmentID|StudentID|PlateNumber|VehicleType|FloorNumber|ParkingType|ParkingID|"
                  "EntryDate|EntryTime|ConfirmationDateTime|ReleaseDateTime|Status\n")
 
 
@@ -54,7 +54,7 @@ class Fixture:
         self.vehicles.append((plate, "Sedan", sid))
         parking = pid(floor, number) if status == "Parked" else "-"
         conf = "01/09/2026 08:05" if status == "Parked" else "-"
-        self.assignments.append([len(self.assignments) + 1, sid, plate, floor, ptype, parking,
+        self.assignments.append([len(self.assignments) + 1, sid, plate, "Sedan", floor, ptype, parking,
                                  "01/09/2026", "08:00", conf, "-", status])
         if status == "Parked":
             for s in self.spaces:
@@ -127,6 +127,7 @@ def main():
     fx.write()
 
     # 6) scenario_active: small realistic state for vehicle / privacy / confirmation tests
+    #    Vehicle records have no owner: lastStudentID is information only.
     fx = Fixture("scenario_active")
     fx.vehicles = [("ABC1234", "Sedan", "224000001"),
                    ("XYZ999", "SUV", "224000003"),
@@ -135,11 +136,12 @@ def main():
                    ("TWO222", "Pickup", "224000004"),
                    ("OLD777", "Sedan", "224000006")]
     fx.assignments = [
-        [1, "224000006", "OLD777", 2, "Standard", "B01-F02-P03", "30/08/2026", "07:50",
+        [1, "224000006", "OLD777", "Sedan", 2, "Standard", "B01-F02-P03", "30/08/2026", "07:50",
          "30/08/2026 07:55", "30/08/2026 13:10", "Released"],
-        [2, "224000001", "ABC1234", 1, "Standard", "B01-F01-P07", "01/09/2026", "08:00",
+        [2, "224000001", "ABC1234", "Sedan", 1, "Standard", "B01-F01-P07", "01/09/2026", "08:00",
          "01/09/2026 08:04", "-", "Parked"],
-        [3, "224000003", "XYZ999", 1, "Standard", "-", "01/09/2026", "08:10", "-", "-", "Pending"],
+        # Pending left by a student who closed the program before confirming
+        [3, "224000003", "XYZ999", "SUV", 1, "Standard", "-", "01/09/2026", "08:10", "-", "-", "Pending"],
     ]
     for s in fx.spaces:
         if s[0] == "B01-F01-P07":
@@ -150,9 +152,9 @@ def main():
     fx = Fixture("corrupt")
     fx.vehicles = [("ABC1234", "Sedan", "224000001"), ("GOOD55", "SUV", "224000005")]
     fx.assignments = [
-        [1, "224000001", "ABC1234", 1, "Standard", "B01-F01-P07", "01/09/2026", "08:00",
+        [1, "224000001", "ABC1234", "Sedan", 1, "Standard", "B01-F01-P07", "01/09/2026", "08:00",
          "01/09/2026 08:04", "-", "Parked"],
-        [2, "224000004", "GHOST1", 1, "Standard", "-", "01/09/2026", "08:20", "-", "-", "Pending"],
+        [2, "224000004", "GHOST1", "Sedan", 1, "Standard", "-", "01/09/2026", "08:20", "-", "-", "Pending"],
     ]
     for s in fx.spaces:
         if s[0] == "B01-F02-P10":
@@ -164,7 +166,7 @@ def main():
         f.write("BAD|Sedan|224000003\n")          # invalid plate (no digit)
         f.write("GOOD99|Truck|224000003\n")       # unknown vehicle type
     with open(os.path.join(folder, "parking_assignments.txt"), "a") as f:
-        f.write("3|224000002|ACC111|9|Accessible|-|01/09/2026|08:30|-|-|Pending\n")   # floor 9
+        f.write("3|224000002|ACC111|Van|9|Accessible|-|01/09/2026|08:30|-|-|Pending\n")   # floor 9
         f.write("x|y|z\n")
     with open(os.path.join(folder, "parking_spaces.txt"), "a") as f:
         f.write("B01-F01-P01|1|1|Standard|Available\n")   # duplicate ID
@@ -184,7 +186,7 @@ def main():
     fx = Fixture("assignments_full")
     fx.vehicles = [("ABC1234", "Sedan", "224000001")]
     for i in range(1, 2002):
-        fx.assignments.append([i, "224000006", "HIS%04d" % i, 1, "Standard", "B01-F01-P01",
+        fx.assignments.append([i, "224000006", "HIS%04d" % i, "Sedan", 1, "Standard", "B01-F01-P01",
                                "01/01/2026", "08:00", "01/01/2026 08:05", "01/01/2026 12:00", "Released"])
     fx.write()
 
@@ -209,6 +211,18 @@ def main():
         text = f.read()
     with open(path, "w", newline="") as f:
         f.write(text.replace("\n", "\r\n"))
+
+    # 15) vehicles_full: 2000 vehicle records (array limit) + 1 extra line beyond capacity
+    fx = Fixture("vehicles_full")
+    fx.vehicles = [("VEH%04d" % i, "Sedan", "224000006") for i in range(1, 2002)]
+    fx.write()
+
+    # 16) over_quota: B01-F01-P41 wrongly marked Standard -> Floor 1 would have 41 Standard
+    fx = Fixture("over_quota")
+    for s in fx.spaces:
+        if s[0] == "B01-F01-P41":
+            s[3] = "Standard"
+    fx.write()
 
     print("Fixtures generated in", HERE)
 

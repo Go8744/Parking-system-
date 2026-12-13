@@ -5,11 +5,11 @@
 ============================================================
   Loading system data from folder: tests/results/work/TC-F01
 [i] No parking space records found. Creating the initial building layout.
-[i] vehicles.txt not found. Starting with no registered vehicles.
+[i] vehicles.txt not found. Starting with no vehicle records.
 [i] parking_assignments.txt not found. Starting with no assignment records.
   Registered students  : 6
   Parking spaces       : 250
-  Registered vehicles  : 0
+  Vehicle records      : 0
   Assignment records   : 0 (0 active)
 [OK] System data loaded.
 

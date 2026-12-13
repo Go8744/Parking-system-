@@ -25,8 +25,13 @@ using namespace std;
 // ---------------------------------------------------------------------
 // runStudentSession: جلسة الطالب بعد نجاح التحقق.
 // حلقة while تعرض القائمة، و switch ينفذ الخدمة المختارة.
-// الخيار 0 (Logout) ينهي الجلسة فقط ولا يحرر أي موقف؛ التخصيص يبقى
-// محفوظًا في الملف ويستطيع الطالب الرجوع إليه لاحقًا.
+//
+// قبل عرض القائمة في كل دورة نستدعي resumePendingEntry: إذا كان لدى الطالب
+// دخول لم يُستكمل (Pending) بسبب إغلاق البرنامج، يُلزم بتأكيد رقم موقفه أو
+// إلغاء الدخول أولًا. بذلك لا تظهر القائمة أبدًا وهناك Pending معلّق.
+//
+// الخيار 0 (Logout) ينهي الجلسة فقط ولا يحرر أي موقف؛ التخصيص Parked يبقى
+// محفوظًا في الملف ويستطيع الطالب الرجوع إليه لاحقًا (Find My Vehicle).
 // ---------------------------------------------------------------------
 void runStudentSession(SystemData& data, int studentIndex)
 {
@@ -34,20 +39,21 @@ void runStudentSession(SystemData& data, int studentIndex)
 
     while (loggedIn)
     {
+        resumePendingEntry(data, studentIndex);
+
         displayStudentMenu(data, studentIndex);
-        int choice = readInteger("Enter your choice: ", 0, 9);
+        int choice = readInteger("Enter your choice: ", 0, 8);
 
         switch (choice)
         {
             case 1: enterParkingBuilding(data, studentIndex); break;
-            case 2: confirmParkingLocation(data, studentIndex); break;
-            case 3: findMyVehicle(data, studentIndex); break;
-            case 4: exitParkingBuilding(data, studentIndex); break;
-            case 5: manageVehiclesMenu(data, data.students[studentIndex].studentID); break;
-            case 6: viewAvailableFloors(data, studentIndex); break;
-            case 7: displayParkingMap(data, studentIndex); break;
-            case 8: searchParkingSpace(data, studentIndex); break;
-            case 9: displayParkingStatistics(data, studentIndex); break;
+            case 2: findMyVehicle(data, studentIndex); break;
+            case 3: exitParkingBuilding(data, studentIndex); break;
+            case 4: vehicleRecordsMenu(data, data.students[studentIndex].studentID); break;
+            case 5: viewAvailableFloors(data, studentIndex); break;
+            case 6: displayParkingMap(data, studentIndex); break;
+            case 7: searchParkingSpace(data, studentIndex); break;
+            case 8: displayParkingStatistics(data, studentIndex); break;
             case 0:
                 printSuccess("Logged out. Logout ends this session only;");
                 printInfo("any active parking assignment is kept.");

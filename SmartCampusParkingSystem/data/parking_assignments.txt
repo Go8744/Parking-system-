@@ -1,2 +1,2 @@
 # Smart Campus Parking System - Parking assignments (active and history)
-# Format: AssignmentID|StudentID|PlateNumber|FloorNumber|ParkingType|ParkingID|EntryDate|EntryTime|ConfirmationDateTime|ReleaseDateTime|Status
+# Format: AssignmentID|StudentID|PlateNumber|VehicleType|FloorNumber|ParkingType|ParkingID|EntryDate|EntryTime|ConfirmationDateTime|ReleaseDateTime|Status

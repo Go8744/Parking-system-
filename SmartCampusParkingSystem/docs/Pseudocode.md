@@ -29,12 +29,13 @@ END
 
 RunStudentSession(data, s)
     REPEAT
+        ResumePendingEntry(s)          // P6b: an unfinished entry must be completed or cancelled first
         DisplayStudentMenu
-        choice ← ReadInteger(0..9)
+        choice ← ReadInteger(0..8)
         SWITCH choice
-            1: EnterParkingBuilding    2: ConfirmParkingLocation    3: FindMyVehicle
-            4: ExitParkingBuilding     5: ManageVehiclesMenu        6: ViewAvailableFloors
-            7: DisplayParkingMap       8: SearchParkingSpace        9: DisplayParkingStatistics
+            1: EnterParkingBuilding    2: FindMyVehicle          3: ExitParkingBuilding
+            4: VehicleRecordsMenu      5: ViewAvailableFloors    6: DisplayParkingMap
+            7: SearchParkingSpace      8: DisplayParkingStatistics
             0: DISPLAY "Logged out; any active assignment is kept"; leave the loop
         END SWITCH
     UNTIL choice = 0
@@ -98,54 +99,75 @@ RecommendForStudent(hasPermit) → (floor, type) or NONE
     RETURN NONE
 ```
 
-## P5. Enter Parking Building (stage 1)  [`enterParkingBuilding`, `chooseFloorAndType`, `createPendingAssignment`]
+## P5. Enter Parking Building (stage 1)  [`enterParkingBuilding`, `readEntryVehicle`, `chooseFloorAndType`, `createPendingAssignment`]
+Entry depends on the **Student ID** only. The vehicle is not checked for ownership and needs no pre-registration.
 ```
 IF student has an active assignment THEN
     DISPLAY it; DISPLAY "Access Gate: CLOSED"; RETURN
-IF RecommendForStudent = NONE THEN                   // quick check before asking for a vehicle
+IF RecommendForStudent = NONE THEN                   // quick check before asking for the vehicle
     DISPLAY floor table; DISPLAY "No Suitable Parking Available."; DISPLAY "Access Gate: CLOSED"; RETURN
 
-vehicle ← ChooseVehicleForEntry                      // P7: select a saved vehicle or register a new one
-IF vehicle = NONE THEN DISPLAY "Entry cancelled"; DISPLAY "Access Gate: CLOSED"; RETURN
+// ReadEntryVehicle — reads only, saves nothing
+LOOP
+    plate ← ReadPlateNumber                           // normalized; "0" = cancel
+    IF cancelled THEN DISPLAY "Entry cancelled. No data was changed."; DISPLAY "Access Gate: CLOSED"; RETURN
+    IF plate has an active assignment THEN            // one active assignment per vehicle
+        ERROR "already has an active parking assignment" (no student shown); CONTINUE
+    IF plate exists in vehicle records THEN
+        DISPLAY stored type; IF NOT ReadYesNo("Is the type correct?") THEN type ← choose from list
+                             ELSE type ← stored type
+    ELSE
+        IF vehicle array is full THEN ERROR "storage is full"; gate closed; RETURN
+        type ← choose from {Sedan, SUV, Pickup, Van, Other}
+    EXIT LOOP
+END LOOP
 
-(floor, type) ← RecommendForStudent
+(floor, ptype) ← RecommendForStudent
 LOOP
     DISPLAY floor table with "<< Recommended" on floor
     DISPLAY 1 Accept | 2 Choose another floor | 3 Switch type (permit only) | 0 Cancel
     SWITCH choice
-        0: DISPLAY "Entry cancelled"; DISPLAY "Access Gate: CLOSED"; RETURN
+        0: DISPLAY "Entry cancelled"; DISPLAY "Access Gate: CLOSED"; RETURN     // nothing was saved
         1: EXIT LOOP
         2: f ← ReadInteger(1..5)
-           IF GetCapacityInfo(f, type).available > 0 THEN floor ← f; EXIT LOOP
-           ELSE DISPLAY "Floor f has no available <type> capacity (<status>)"
+           IF GetCapacityInfo(f, ptype).available > 0 THEN floor ← f; EXIT LOOP
+           ELSE DISPLAY "Floor f has no available <ptype> capacity (<status>)"
         3: f ← RecommendNearestFloor(other type)
-           IF f = −1 THEN DISPLAY "No <other type> capacity" ELSE (floor, type) ← (f, other type)
+           IF f = −1 THEN DISPLAY "No <other type> capacity" ELSE (floor, ptype) ← (f, other type)
     END SWITCH
 END LOOP
 
 // CreatePendingAssignment — final re-check right before the gate
-IF vehicle owner ≠ student                        THEN ERROR, gate closed
-IF student or vehicle already has an active assignment THEN ERROR, gate closed
-IF floor ∉ 1..5 OR type invalid OR NOT CanUseParkingType(permit, type) THEN ERROR, gate closed
-IF GetCapacityInfo(floor, type).available ≤ 0 THEN ERROR, gate closed      // recheck capacity
-IF assignmentCount = MAX_ASSIGNMENTS THEN ERROR "storage full", gate closed
-append {nextID, student, plate, floor, type, parkingID "-", today, now, "-", "-", Pending}
-IF NOT SaveParkingAssignments THEN
-    remove the appended record; DISPLAY "Entry was NOT granted"; DISPLAY "Access Gate: CLOSED"; RETURN
+IF student has an active assignment OR plate has an active assignment THEN ERROR, gate closed
+IF plate / vehicle type invalid                    THEN ERROR, gate closed
+IF floor ∉ 1..5 OR ptype invalid OR NOT CanUseParkingType(permit, ptype) THEN ERROR, gate closed
+IF GetCapacityInfo(floor, ptype).available ≤ 0     THEN ERROR, gate closed      // recheck capacity
+IF (new plate AND vehicle array full) OR assignment array full THEN ERROR "storage full", gate closed
+IF plate is new THEN append {plate, type, lastStudentID ← student}
+ELSE keep a backup; update its type and lastStudentID        // information only, not ownership
+append {nextID, student, plate, type, floor, ptype, parkingID "-", today, now, "-", "-", Pending}
+IF NOT (SaveVehicles AND SaveParkingAssignments) THEN        // vehicles first: a leftover vehicle line is harmless
+    undo both changes in memory; SaveVehicles again
+    DISPLAY "Entry was NOT granted"; DISPLAY "Access Gate: CLOSED"; RETURN
 DISPLAY entry card (no parking number) + "GATE OPEN"
+DISPLAY "Simulation: driving to Floor ff ... park in any free <ptype> space"
+ConfirmParkingLocation                               // P6 — mandatory, no way back to the menu
 ```
 
-## P6. Confirm Parking Location (stage 2)  [`confirmParkingLocation`, `validateParkingConfirmation`]
+## P6. Confirm Parking Location (stage 2, mandatory)  [`confirmParkingLocation`, `validateParkingConfirmation`, `cancelPendingAssignment`]
 ```
 a ← FindActiveAssignmentByStudent
-IF a = NONE THEN DISPLAY "No active parking entry"; RETURN
-IF a.status = Parked THEN DISPLAY "already confirmed", a.parkingID; RETURN
-DISPLAY building, a.floor, a.type
-LOOP
-    input ← ReadLine("parking number, full Parking ID, or 0")
-    IF input = "0" THEN DISPLAY "Entry still Pending"; RETURN
+IF a = NONE OR a.status ≠ Pending THEN RETURN
+DISPLAY plate, building, a.floor, a.type; DISPLAY "Confirming your parking number is required"
+LOOP                                                  // ends only when Parked or Released
+    input ← ReadLine("parking number, full Parking ID, or C to cancel this entry")
+    IF upper(input) = "C" THEN
+        IF ReadYesNo("Cancel your entry and leave? Capacity will be returned.") THEN
+            IF CancelPendingAssignment(a) THEN RETURN          // Released, "ENTRY CANCELLED", "GATE OPEN"
+        ELSE DISPLAY "Your entry is still Pending"
+        CONTINUE
     IF input is digits THEN
-        IF number ∉ 1..50 THEN ERROR; CONTINUE
+        IF number ∉ 1..50 THEN ERROR; CONTINUE                  // "0" is NOT a way back to the menu
         id ← BuildParkingID(a.floor, number)
     ELSE id ← upper(input)
     error ← Validate(a, id):
@@ -160,53 +182,65 @@ LOOP
     backup ← a
     a.parkingID ← id; a.status ← Parked; a.confirmationDateTime ← now; space.isAvailable ← FALSE
     IF NOT SaveParkingAssignments THEN
-        a ← backup; space.isAvailable ← TRUE; DISPLAY "Location NOT confirmed"; RETURN
+        a ← backup; space.isAvailable ← TRUE; DISPLAY "Location NOT confirmed; still Pending"; CONTINUE
     IF NOT SaveParkingSpaces THEN DISPLAY warning "rebuilt at next start"
     DISPLAY "Parking Location Confirmed" card; RETURN
 END LOOP
-```
 
-## P7. Vehicle registration and selection  [`chooseVehicleForEntry`, `addVehicle`]
+CancelPendingAssignment(a)
+    backup ← a; a.status ← Released; a.releaseDateTime ← now    // capacity returns automatically
+    IF NOT SaveParkingAssignments THEN a ← backup; ERROR "still Pending"; RETURN FALSE
+    DISPLAY "ENTRY CANCELLED", "reserved capacity returned", "GATE OPEN"; RETURN TRUE
 ```
-ChooseVehicleForEntry
-    list ← GetStudentVehicles(student)               // array of indexes
-    IF list is empty THEN RETURN AddVehicle
-    DISPLAY list; IF count < 5 THEN offer "count+1 Register a new vehicle"; offer "0 Cancel"
-    choice ← ReadInteger
-    IF choice = 0 THEN RETURN NONE
-    IF choice = count+1 THEN RETURN AddVehicle
-    RETURN list[choice−1]
+If the program is closed at this screen, the entry stays **Pending** in the file (it still reserves capacity).
 
-AddVehicle(studentID)
-    IF the student already has 5 vehicles OR the vehicle array is full THEN ERROR; RETURN NONE
-    LOOP
-        input ← ReadLine("plate or 0")
-        IF input = "0" THEN RETURN NONE
-        plate ← Normalize(input)                      // upper-case, remove spaces and hyphens
-        IF NOT IsValidPlate(plate) THEN ERROR; CONTINUE
-        IF plate exists THEN ERROR ("yours" / "already registered", owner never shown); CONTINUE
-        EXIT LOOP
-    type ← choose from {Sedan, SUV, Pickup, Van, Other}
-    append {plate, type, studentID of the session}
-    IF NOT SaveVehicles THEN remove it; ERROR; RETURN NONE
-    RETURN new index
+### P6b. Resume an unfinished entry  [`resumePendingEntry`]
 ```
-Update and delete follow the same pattern:
-- plate change or delete is refused while the vehicle has an active assignment;
-- a new plate must be unique;
-- a failed save restores the copy;
-- history records keep the old plate.
+a ← FindActiveAssignmentByStudent
+IF a ≠ NONE AND a.status = Pending THEN
+    DISPLAY "You have an unfinished parking entry from <date time>."
+    DISPLAY "Actual parking number has not been confirmed yet."
+    ConfirmParkingLocation                            // the menu is shown only afterwards
+```
+A Pending entry is never cancelled automatically by time.
+
+## P7. Vehicle records  [`addVehicle`, `updateVehicle`, `deleteVehicle`, `searchVehicle`, `displayMyVehicleHistory`]
+A vehicle record is (plate, type, lastStudentID). It is not ownership. Any registered student may enter with any
+vehicle that has no active assignment, and there is no per-student limit.
+```
+AddVehicle(studentID)                                  // optional; entry never requires it
+    IF vehicle array is full THEN ERROR; RETURN
+    plate ← ReadPlateNumber; IF cancelled THEN RETURN
+    IF plate exists THEN DISPLAY "already in the vehicle records. No duplicate"; RETURN
+    type ← choose from list; append {plate, type, studentID}
+    IF NOT SaveVehicles THEN remove it; ERROR
+
+UpdateVehicle
+    index ← ReadVehicleRecord (plate); IF none THEN RETURN
+    IF plate has an active assignment THEN ERROR "cannot be changed until the vehicle exits"; RETURN
+    1: type ← choose  |  2: newPlate ← ReadPlateNumber; IF same or already exists THEN ERROR; RETURN
+    IF NOT SaveVehicles THEN restore the copy; ERROR
+
+DeleteVehicle
+    index ← ReadVehicleRecord; IF plate has an active assignment THEN ERROR; RETURN
+    IF confirmed THEN remove (shift left); IF NOT SaveVehicles THEN re-insert; ERROR
+
+SearchVehicle(studentID)
+    show plate and type only; IF it is the vehicle of MY active assignment THEN show where it is parked
+
+DisplayMyVehicleHistory(studentID)
+    FOR each assignment with studentID = me: show plate, type, floor, parking, entry date, status
+```
+Assignments keep their own copy of the plate and vehicle type, so updating or deleting a vehicle record never changes
+past or active assignments. While an assignment is active, its vehicle record is locked.
 
 ## P8. Find My Vehicle  [`findMyVehicle`]
 ```
-IF the student has no vehicles THEN DISPLAY "No Registered Vehicle Found."; RETURN
-a ← FindActiveAssignmentByStudent
-IF a = NONE THEN DISPLAY "Vehicle registered, but not currently parked." + vehicle list; RETURN
-IF a.status = Pending THEN
-    DISPLAY student, plate, building, floor, type, status
-    DISPLAY "Actual parking number has not been confirmed yet."   // no invented location
-    RETURN
-DISPLAY "VEHICLE FOUND": student, plate, building, floor, parking number, location, status
+a ← FindActiveAssignmentByStudent                     // only the current student's assignment
+IF a = NONE THEN DISPLAY "No vehicle is currently parked under your Student ID."; RETURN
+IF a.status = Pending THEN                            // safety branch; the menu is not shown while Pending
+    DISPLAY plate, building, floor; DISPLAY "Actual parking number has not been confirmed yet."; RETURN
+DISPLAY "VEHICLE FOUND": student, plate, vehicle type, building, floor, parking number, location, status
 DISPLAY "Location = the number you confirmed; no physical tracking"
 IF ReadYesNo("Show on map?") THEN DisplayFloorMap(a.floor, highlight a.parkingID)
 ```
@@ -215,35 +249,48 @@ IF ReadYesNo("Show on map?") THEN DisplayFloorMap(a.floor, highlight a.parkingID
 ```
 a ← FindActiveAssignmentByStudent
 IF a = NONE THEN DISPLAY "No active parking assignment. No parking space was changed."; RETURN
+IF a.status ≠ Parked THEN ERROR "confirm or cancel it first"; RETURN      // safety branch
 DISPLAY a
-IF NOT ReadYesNo(a is Parked ? "Confirm departure?" : "Cancel your entry?") THEN
-    DISPLAY "No changes made"; RETURN
+IF NOT ReadYesNo("Confirm departure?") THEN DISPLAY "No changes made"; RETURN
 backup ← a
-IF a.status = Parked THEN space(a.parkingID).isAvailable ← TRUE
+space(a.parkingID).isAvailable ← TRUE
 a.status ← Released; a.releaseDateTime ← now                  // capacity returns automatically
 IF NOT SaveParkingAssignments THEN restore backup and the space; DISPLAY "NOT released"; RETURN
-IF it was Parked AND NOT SaveParkingSpaces THEN DISPLAY warning
-DISPLAY "PARKING RELEASED" (or "ENTRY CANCELLED"), "GATE OPEN", "Thank you."
+IF NOT SaveParkingSpaces THEN DISPLAY warning
+DISPLAY "PARKING RELEASED", "GATE OPEN", "Thank you."
 ```
+Cancelling a Pending entry is done from the confirmation screen (P6), not from this service.
 
-## P10. Maintenance: add / update type / delete a space  [`addParkingSpace`, `updateParkingSpace`, `deleteParkingSpace`]
+## P10. Maintenance: add / update / delete a space  [`addParkingSpace`, `updateParkingSpace`, `deleteParkingSpace`]
+The approved layout is fixed: at most **40 Standard + 10 Accessible** spaces per floor (250 in total). Maintenance can
+delete a space and re-add it within these limits, but can never exceed them.
 ```
+HasTypeQuota(floor, type) = (number of spaces of type on floor) < (40 if Standard, 10 if Accessible)
+
 AddParkingSpace
     floor ← ReadInteger(1..5); number ← ReadInteger(1..50)     // out-of-range input is re-asked
     id ← BuildParkingID(floor, number)
     IF id exists THEN ERROR "duplicate"; RETURN
     type ← choose Standard / Accessible
+    IF NOT HasTypeQuota(floor, type) THEN ERROR "already has 40/10 (approved maximum)"; RETURN
     insert sorted by (floor, number); IF NOT SaveParkingSpaces THEN remove it; ERROR
 
-CanRemoveCapacity(space)      // used by update type AND delete
+CanRemoveCapacity(space)      // used by type change, move to another floor, and delete
     IF space is occupied THEN ERROR; RETURN FALSE
     IF GetCapacityInfo(space.floor, space.type).available < 1 THEN
         ERROR "capacity fully reserved (parked + pending of total)"; RETURN FALSE
     RETURN TRUE
 
-UpdateParkingSpace:  read id → show → IF CanRemoveCapacity AND confirmed THEN switch type → save or restore
-DeleteParkingSpace:  read id → show → IF CanRemoveCapacity AND confirmed THEN remove → save or re-insert
+UpdateParkingSpace: read id → show →
+    1 type:     IF NOT HasTypeQuota(floor, other type) THEN ERROR; RETURN
+                IF CanRemoveCapacity AND confirmed THEN switch type → save or restore
+    2 location: IF occupied THEN ERROR; RETURN
+                read new floor and number; IF same or new id exists THEN ERROR; RETURN
+                IF floor changes THEN require HasTypeQuota(new floor, type) AND CanRemoveCapacity
+                IF confirmed THEN remove old, insert new sorted → save or undo both
+DeleteParkingSpace: read id → show → IF CanRemoveCapacity AND confirmed THEN remove → save or re-insert
 ```
+Released assignments keep the Parking ID they used (historical snapshot).
 
 ## P11. Load and save  [`loadAllData`, `save…`]
 ```
@@ -256,6 +303,7 @@ LoadAllData
     FOR each loader: FOR each line
         skip empty lines and lines starting with '#'
         split by '|'; validate the field count, formats, ranges, duplicates, state rules, array capacity
+        (spaces: also the approved 40/10 limit per floor; assignments: 12 fields incl. vehicle type)
         IF invalid THEN warn and count; ELSE append
     IF a file had invalid lines THEN copy it to <file>.bak and warn
     changed ← SynchronizeAvailability          // spaces ← Parked assignments

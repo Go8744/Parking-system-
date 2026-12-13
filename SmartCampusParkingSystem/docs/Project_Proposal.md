@@ -30,10 +30,12 @@ Faisal University. The project is a software simulation of one closed parking bu
 
 ## 4. Project Objectives
 1. Help students find a suitable parking floor quickly by recommending the nearest floor with free capacity.
-2. Control entry: only pre-registered Student IDs may enter.
+2. Control entry: only pre-registered Student IDs may enter, whatever vehicle they drive (no vehicle ownership
+   or pre-registration).
 3. Protect accessible parking: eligibility is detected automatically from the student record.
 4. Prevent over-allocation: never admit more vehicles than the capacity of each floor and parking type.
-5. Let students choose their actual space freely, then record it, using a two-stage assignment (Pending → Parked).
+5. Let students choose their actual space freely, then require them to record it right after parking, using a
+   two-stage assignment (Pending → Parked).
 6. Help students find their vehicle later (Find My Vehicle).
 7. Keep all records in files so that the state survives program restarts.
 8. Apply the CS-210 concepts: structures, arrays, functions, selection, loops, strings, file handling and input
@@ -51,21 +53,21 @@ and demonstrating those requirements, not a second user role.
 | Feature | Official requirement covered |
 |---|---|
 | Student access by Student ID with automatic accessible-permit detection | — (project vision) |
-| Vehicle management: add, update, delete, display, search own vehicles | Add / Update / Delete vehicle; Search vehicle |
+| Vehicle of each visit (plate and type typed at entry, saved without duplicates); Vehicle Records: add, update, delete, search, and the student's own visits | Add / Update / Delete vehicle; Search vehicle |
 | Floor availability per floor and type, nearest-floor recommendation | Show available spaces; Assign a vehicle |
-| Two-stage assignment: capacity reservation (Pending) → actual space confirmation (Parked) | Assign a vehicle to a parking space |
-| Exit Parking Building: release a space or cancel a reservation (Released) | Release a parking space |
+| Two-stage assignment: capacity reservation (Pending) → mandatory actual space confirmation (Parked), resumed at the next login if the program was closed | Assign a vehicle to a parking space |
+| Exit Parking Building: release a space; explicit cancellation of an unconfirmed entry (Released) | Release a parking space |
 | Find My Vehicle | Search for a vehicle; Display parking information |
 | Text parking map and statistics | Show available / occupied spaces; Display parking information |
 | Search parking space by ID or by floor and number | Search for a parking space |
-| Maintenance Mode: add, update type, delete parking spaces; consistency check | Add / Update / Delete parking |
+| Maintenance Mode: add, update (type or location), delete parking spaces within the approved layout; consistency check | Add / Update / Delete parking |
 | File storage of students, vehicles, spaces and assignments | Store parking, vehicle and assignment details |
 
 ## 7. Expected Inputs and Outputs
 | Inputs (keyboard) | Outputs (console / files) |
 |---|---|
 | Student ID | Access granted or denied; gate status |
-| Plate number, vehicle type | Vehicle saved / validation messages |
+| Plate number and vehicle type of the vehicle being driven (at every entry) | Vehicle record reused or saved / validation messages |
 | Menu choices; floor number; parking type (permit holders) | Floor availability table with the recommended floor |
 | Actual parking number or Parking ID | Entry card (Pending), confirmation card (Parked) |
 | Departure confirmation (Y/N) | Release card (Released), capacity returned |

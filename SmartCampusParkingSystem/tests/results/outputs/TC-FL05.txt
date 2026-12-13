@@ -12,14 +12,14 @@
 [!] vehicles.txt line 8 skipped: unknown vehicle type.
 [!] 4 invalid line(s) ignored. Original kept in tests/results/work/TC-FL05/vehicles.txt.bak
 [!] parking_assignments.txt line 5 skipped: floor out of range.
-[!] parking_assignments.txt line 6 skipped: expected 11 fields.
+[!] parking_assignments.txt line 6 skipped: expected 12 fields.
 [!] 2 invalid line(s) ignored. Original kept in tests/results/work/TC-FL05/parking_assignments.txt.bak
 [!] 2 parking availability value(s) did not match the assignments and were rebuilt.
-[!] Assignment #2: vehicle GHOST1 is not registered.
+[!] Assignment #2: vehicle GHOST1 is not in the vehicle records.
 [!] 1 consistency problem(s) found. Records were kept unchanged; review them in Maintenance Mode.
   Registered students  : 6
   Parking spaces       : 250
-  Registered vehicles  : 2
+  Vehicle records      : 2
   Assignment records   : 2 (2 active)
 [OK] System data loaded.
 

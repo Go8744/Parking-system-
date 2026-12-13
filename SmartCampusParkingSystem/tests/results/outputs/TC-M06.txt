@@ -6,7 +6,7 @@
   Loading system data from folder: tests/results/work/TC-M06
   Registered students  : 6
   Parking spaces       : 250
-  Registered vehicles  : 0
+  Vehicle records      : 0
   Assignment records   : 0 (0 active)
 [OK] System data loaded.
 
@@ -37,7 +37,7 @@ Enter maintenance key: [OK] Maintenance mode opened.
 
    1. Display Parking Spaces (all / available / occupied)
    2. Add Parking Space
-   3. Update Parking Space Type
+   3. Update Parking Space (type / location)
    4. Delete Parking Space
    5. View Assignment Records
    6. Check Data Consistency
@@ -48,20 +48,24 @@ Enter your choice:
                    KING FAISAL UNIVERSITY
                 SMART CAMPUS PARKING SYSTEM
 ============================================================
-                    DELETE PARKING SPACE
+                    UPDATE PARKING SPACE
 ------------------------------------------------------------
 Enter Parking ID (e.g. B01-F05-P50), or 0 to cancel: ------------------------------------------------------------
                  PARKING SPACE INFORMATION
 ------------------------------------------------------------
-  Parking ID           : B01-F05-P50
+  Parking ID           : B01-F05-P40
   Building ID          : B01 (Campus Parking Building)
   Floor                : 05
-  Parking Number       : P50
-  Location             : Building B01, Floor 05, Space P50
-  Parking Type         : Accessible
+  Parking Number       : P40
+  Location             : Building B01, Floor 05, Space P40
+  Parking Type         : Standard
   Availability         : Available
 ------------------------------------------------------------
-Delete parking space B01-F05-P50? (Y/N): [OK] Parking space B01-F05-P50 deleted.
+   1. Change parking type
+   2. Change location (floor / parking number)
+   0. Cancel
+Enter your choice: [X] Floor 05 already has 10 Accessible spaces (approved maximum).
+[X] The type cannot be changed. No changes were made.
 
 ============================================================
                    KING FAISAL UNIVERSITY
@@ -73,7 +77,7 @@ Delete parking space B01-F05-P50? (Y/N): [OK] Parking space B01-F05-P50 deleted.
 
    1. Display Parking Spaces (all / available / occupied)
    2. Add Parking Space
-   3. Update Parking Space Type
+   3. Update Parking Space (type / location)
    4. Delete Parking Space
    5. View Assignment Records
    6. Check Data Consistency

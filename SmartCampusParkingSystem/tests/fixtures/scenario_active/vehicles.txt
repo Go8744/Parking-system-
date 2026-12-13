@@ -1,5 +1,5 @@
 # TEST DATA
-# Format: PlateNumber|VehicleType|StudentID
+# Format: PlateNumber|VehicleType|LastStudentID
 ABC1234|Sedan|224000001
 XYZ999|SUV|224000003
 ACC111|Van|224000002

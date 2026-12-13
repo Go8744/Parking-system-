@@ -57,23 +57,22 @@ int  studentAccessScreen(const SystemData& data);
 void displayStudentMenu(const SystemData& data, int studentIndex);
 
 // =====================================================================
-// VehicleManagement.cpp — مركبات الطالب
+// VehicleManagement.cpp — سجلات المركبات (دون ملكية ودون حد لكل طالب)
 // =====================================================================
 std::string normalizePlate(std::string plate);
 bool        isValidPlate(std::string plate);
+bool        isValidVehicleType(std::string type);
 int         findVehicleByPlate(const Vehicle vehicles[], int vehicleCount, std::string plate);
-int         getStudentVehicles(const SystemData& data, std::string studentID, int vehicleIndexes[]);
-std::string getVehicleParkingStatus(const SystemData& data, std::string plate);
-void        displayVehicleList(const SystemData& data, const int vehicleIndexes[], int count);
 std::string readVehicleType();
-int         addVehicle(SystemData& data, std::string studentID);
-int         selectStudentVehicle(const SystemData& data, std::string studentID, std::string purpose);
-int         chooseVehicleForEntry(SystemData& data, std::string studentID);
-void        updateVehicle(SystemData& data, std::string studentID);
-void        deleteVehicle(SystemData& data, std::string studentID);
-void        displayMyVehicles(const SystemData& data, std::string studentID);
-void        searchMyVehicles(const SystemData& data, std::string studentID);
-void        manageVehiclesMenu(SystemData& data, std::string studentID);
+std::string readPlateNumber(std::string prompt);
+bool        readEntryVehicle(const SystemData& data, std::string& plate, std::string& vehicleType);
+int         readVehicleRecord(const SystemData& data, std::string purpose);
+void        addVehicle(SystemData& data, std::string studentID);
+void        updateVehicle(SystemData& data);
+void        deleteVehicle(SystemData& data);
+void        searchVehicle(const SystemData& data, std::string studentID);
+void        displayMyVehicleHistory(const SystemData& data, std::string studentID);
+void        vehicleRecordsMenu(SystemData& data, std::string studentID);
 void        removeVehicleAt(SystemData& data, int index);
 void        insertVehicleAt(SystemData& data, int index, Vehicle vehicle);
 
@@ -85,6 +84,8 @@ bool        parseParkingID(std::string parkingID, int& floorNumber, int& parking
 int         findParkingSpace(const ParkingSpace spaces[], int spaceCount, std::string parkingID);
 std::string buildLocationText(const ParkingSpace& space);
 bool        isValidParkingType(std::string type);
+int         getTypeQuota(std::string type);
+bool        hasTypeQuota(const SystemData& data, int floorNumber, std::string type);
 void        initializeDefaultSpaces(SystemData& data);
 void        displayParkingInformation(const SystemData& data, int spaceIndex, int studentIndex);
 void        searchParkingSpace(const SystemData& data, int studentIndex);
@@ -122,16 +123,19 @@ int          findParkedAssignmentBySpace(const SystemData& data, std::string par
 int          getNextAssignmentID(const SystemData& data);
 
 bool         chooseFloorAndType(const SystemData& data, bool hasPermit, int& floorNumber, std::string& type);
-bool         createPendingAssignment(SystemData& data, int studentIndex, int vehicleIndex,
-                                     int floorNumber, std::string type);
+bool         createPendingAssignment(SystemData& data, int studentIndex, std::string plate,
+                                     std::string vehicleType, int floorNumber, std::string type);
 void         enterParkingBuilding(SystemData& data, int studentIndex);
 void         displayEntryConfirmation(const ParkingAssignment& assignment);
+void         simulateParking(const ParkingAssignment& assignment);
 void         openGate();
 void         closeGate();
 
 std::string  validateParkingConfirmation(const SystemData& data, int assignmentIndex,
                                          std::string parkingID, bool hasPermit);
 void         confirmParkingLocation(SystemData& data, int studentIndex);
+bool         cancelPendingAssignment(SystemData& data, int assignmentIndex);
+void         resumePendingEntry(SystemData& data, int studentIndex);
 void         findMyVehicle(const SystemData& data, int studentIndex);
 void         exitParkingBuilding(SystemData& data, int studentIndex);
 void         displayAssignmentDetails(const ParkingAssignment& assignment);

@@ -1,6 +1,7 @@
 // =====================================================================
 // الملف: tests/unit_tests.cpp
 // الهدف: اختبارات وحدات (Unit Tests) للدوال المنطقية "النقية" دون واجهة:
+//   حدود التوزيع المعتمد (40 + 10) لكل طابق، أنواع المركبات،
 //   حساب السعة، النسب، معرّف الموقف، توحيد اللوحة، الاقتراح الذكي،
 //   والانتقال Pending -> Parked دون خصم السعة مرتين.
 // يُترجم مع كل ملفات src ما عدا main.cpp (لأن لهذا الملف دالة main خاصة به).
@@ -48,6 +49,7 @@ static void addAssignment(SystemData& data, string studentID, int floor, string 
     a.assignmentID = getNextAssignmentID(data);
     a.studentID = studentID;
     a.plateNumber = "T" + to_string(a.assignmentID) + "X";
+    a.vehicleType = "Sedan";
     a.floorNumber = floor;
     a.parkingType = type;
     a.parkingID = parkingID;
@@ -63,7 +65,7 @@ static void addAssignment(SystemData& data, string studentID, int floor, string 
 // تملأ نوعًا في طابق بعدد من التخصيصات Parked ثم Pending.
 static void fill(SystemData& data, int floor, string type, int parked, int pending)
 {
-    int first = (type == TYPE_STANDARD) ? 1 : INITIAL_STANDARD_PER_FLOOR + 1;
+    int first = (type == TYPE_STANDARD) ? 1 : STANDARD_SPACES_PER_FLOOR + 1;
     for (int i = 0; i < parked; i++)
     {
         string id = buildParkingID(floor, first + i);
@@ -139,6 +141,21 @@ int main()
             distributionOK = false;
     }
     check(distributionOK, "every floor has 40 Standard + 10 Accessible");
+
+    cout << "=== Approved layout limits (maintenance) ===\n";
+    check(!hasTypeQuota(data, 2, TYPE_STANDARD), "full floor: no room for a 41st Standard space");
+    check(!hasTypeQuota(data, 2, TYPE_ACCESSIBLE), "full floor: no room for an 11th Accessible space");
+    ParkingSpace removed = data.spaces[findParkingSpace(data.spaces, data.spaceCount, buildParkingID(2, 45))];
+    removeParkingSpaceAt(data, findParkingSpace(data.spaces, data.spaceCount, removed.parkingID));
+    check(hasTypeQuota(data, 2, TYPE_ACCESSIBLE), "after deleting F2-P45: one Accessible space may be re-added");
+    check(!hasTypeQuota(data, 2, TYPE_STANDARD), "after deleting F2-P45: Standard still at its limit");
+    insertParkingSpaceSorted(data, removed);
+    check(data.spaceCount == 250 && data.spaces[findParkingSpace(data.spaces, data.spaceCount, removed.parkingID)]
+                                        .parkingType == TYPE_ACCESSIBLE, "re-added space restores 250 spaces");
+
+    cout << "=== Vehicle types ===\n";
+    check(isValidVehicleType("Sedan") && isValidVehicleType("Other"), "listed vehicle types accepted");
+    check(!isValidVehicleType("Truck") && !isValidVehicleType("sedan"), "unlisted vehicle types rejected");
 
     int recFloor = 0;
     string recType;

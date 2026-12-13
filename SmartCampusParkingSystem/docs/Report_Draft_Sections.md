@@ -19,19 +19,22 @@ campus mobility [1].
 This project, **Smart Campus Parking System** (Project 15, CS-210), is a C++ console simulation of one closed
 parking building at King Faisal University: building B01 with 5 floors and 250 spaces (initially 200 Standard and
 50 Accessible). The layout is an assumed initial configuration for the simulation, not a description of a real
-facility. The system identifies students by Student ID, detects their accessible-parking permit, recommends the
-nearest suitable floor, reserves capacity before opening the simulated gate, records the actual space after
-parking, helps students find their vehicles, and releases spaces on exit. The university provides support services
+facility. The system identifies students by Student ID (entry depends on the Student ID, not on the vehicle),
+records the plate and type of the vehicle being driven at each entry, detects the accessible-parking permit,
+recommends the nearest suitable floor, reserves capacity before opening the simulated gate, requires the student
+to record the actual space right after parking, helps students find their vehicles, and releases spaces on exit. The university provides support services
 for students with disabilities [2]. The project reflects this value by protecting accessible spaces, but it does
 not claim to model any real university facility or policy.
 
 ## 2. Objectives
 1. Reduce the time students spend searching for parking by recommending the nearest floor with suitable capacity.
-2. Allow entry only for pre-registered Student IDs and keep the gate closed otherwise.
+2. Allow entry only for pre-registered Student IDs and keep the gate closed otherwise, whatever vehicle the
+   student drives (no vehicle ownership or pre-registration is required).
 3. Detect accessible-parking eligibility automatically and prevent unauthorized use of accessible spaces.
 4. Never allow more vehicles than the capacity of each floor and parking type, including vehicles that have
    entered but not yet confirmed their space.
-5. Keep the student free to choose the actual space, then record it (two-stage assignment).
+5. Keep the student free to choose the actual space, then require it to be recorded immediately after parking
+   (two-stage assignment with mandatory confirmation).
 6. Provide a Find My Vehicle service based on the confirmed space.
 7. Store and restore all data using text files.
 8. Apply the CS-210 concepts: structures, arrays, functions, selection, loops, strings, file handling and input
@@ -42,8 +45,10 @@ not claim to model any real university facility or policy.
 - FR-01 to FR-16 in `Project_Design.md` §2. Summarize them as a table here.
 - Include the official Project 15 items: store parking, vehicle and assignment details; add, update and delete
   parking and vehicles; assign; release; show available and occupied spaces; search; display information.
-- Include the vision items: Student ID verification, accessible permit, floor recommendation, the two-stage
-  Pending / Parked / Released states, vehicle storage, Find My Vehicle, file persistence, and the new building
+- Include the vision items: Student ID verification (entry by Student ID only), accessible permit, floor
+  recommendation, the two-stage Pending / Parked / Released states with mandatory confirmation, restoring an
+  unfinished Pending entry after the program is closed, vehicle storage (plate and type per visit; one active
+  assignment per student and per vehicle), Find My Vehicle, file persistence, and the new building
   data (5 floors × 50 spaces, 40 Standard + 10 Accessible per floor).
 
 **Non-functional requirements:**
@@ -60,7 +65,7 @@ not claim to model any real university facility or policy.
 
 ## 4. Program Design
 - **Data:** the four structures with their fields and the relationship
-  Student → Vehicle → Parking Assignment → Parking Space (`Data_Description.md`, ER diagram
+  Student → Parking Assignment ← Vehicle, and Parking Assignment → Parking Space (`Data_Description.md`, ER diagram
   `diagrams/DD1_data_relationships.png`). Structures [4] and arrays [3] are used to hold the records.
 - **Modules:** the module diagram (`diagrams/D1_module_structure.png`); program functions are organized by
   module [5].
@@ -79,8 +84,10 @@ Suggested content:
 2. **Key functions:**
    - `getCapacityInfo`
    - `recommendForStudent`
+   - `readEntryVehicle`
    - `createPendingAssignment`
-   - `validateParkingConfirmation`
+   - `confirmParkingLocation` / `validateParkingConfirmation`
+   - `resumePendingEntry`
    - `exitParkingBuilding`
    - `loadAllData` / `save…`
 
@@ -99,20 +106,22 @@ Use the university table:
 
 - Copy the cases you **ran yourselves** from `tests/results/Test_Results.md`, or rerun `bash tests/run_tests.sh`
   and take the generated table.
-- Report the real totals. The reference run gave 90/90 console cases and 49/49 unit tests, on Linux.
+- Report the real totals. The reference run gave 100/100 console cases and 56/56 unit tests, on Linux, with 3 cases
+  documented as not tested.
 - List the cases that were not tested and the reason.
 - Add your own Windows run and screenshots.
 
 ## 7. Challenges and Solutions — *write from your real experience*
 Only write challenges you actually met. Possible topics to check against your experience:
 - Keeping capacity correct while the actual space is still unknown (Pending).
+- Linking a student to a different vehicle on each visit without vehicle ownership, while keeping history correct.
 - Protecting accessible spaces when the student types a space number manually.
 - Supporting add, update and delete of parking records while the student is the only user (Maintenance Mode).
 - Not losing data when a file is corrupt or a save fails.
 
 ## 8. Conclusion — *write at the end*
 Summarize what was achieved (verified by tests), the limitations (§3), and possible future work:
-- automatic timeout for unconfirmed Pending entries;
+- reports of past visits per student;
 - a graphical interface;
 - integration with real gate or sensor hardware.
 

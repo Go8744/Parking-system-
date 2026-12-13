@@ -6,7 +6,7 @@
   Loading system data from folder: tests/results/work/TC-V10
   Registered students  : 6
   Parking spaces       : 250
-  Registered vehicles  : 6
+  Vehicle records      : 6
   Assignment records   : 3 (2 active)
 [OK] System data loaded.
 
@@ -20,28 +20,26 @@
 
 Enter your Student ID: 
 [OK] Access Granted.
-  Student ID           : 224000001
-  Accessible Permit    : No (Standard parking only)
-[i] Active parking: ABC1234 is Parked at B01-F01-P07.
+  Student ID           : 224000005
+  Accessible Permit    : Yes (detected automatically)
 
 ============================================================
                    KING FAISAL UNIVERSITY
                 SMART CAMPUS PARKING SYSTEM
 ============================================================
-  Student ID: 224000001   |   Accessible Permit: No
+  Student ID: 224000005   |   Accessible Permit: Yes
 ------------------------------------------------------------
   PARKING
    1. Enter Parking Building
-   2. Confirm Parking Location
-   3. Find My Vehicle
-   4. Exit Parking Building
+   2. Find My Vehicle
+   3. Exit Parking Building
   VEHICLES
-   5. Manage My Vehicles
+   4. Vehicle Records
   INFORMATION
-   6. View Available Floors
-   7. View Parking Map
-   8. Search Parking Space
-   9. View Parking Statistics
+   5. View Available Floors
+   6. View Parking Map
+   7. Search Parking Space
+   8. View Parking Statistics
 
    0. Logout
 ------------------------------------------------------------
@@ -50,13 +48,13 @@ Enter your choice:
                    KING FAISAL UNIVERSITY
                 SMART CAMPUS PARKING SYSTEM
 ============================================================
-                     MANAGE MY VEHICLES
+                      VEHICLE RECORDS
 ------------------------------------------------------------
-   1. Display My Vehicles
-   2. Add Vehicle
-   3. Update Vehicle
-   4. Delete Vehicle
-   5. Search My Vehicles
+   1. My Vehicles and Visits
+   2. Add Vehicle Record
+   3. Update Vehicle Record
+   4. Delete Vehicle Record
+   5. Search Vehicle Record
    0. Back to Main Menu
 ------------------------------------------------------------
 Enter your choice: 
@@ -64,28 +62,25 @@ Enter your choice:
                    KING FAISAL UNIVERSITY
                 SMART CAMPUS PARKING SYSTEM
 ============================================================
-                       UPDATE VEHICLE
+                   UPDATE VEHICLE RECORD
 ------------------------------------------------------------
-  No.  Plate        Type     Parking Status
-  --------------------------------------------------------
-  1.   ABC1234      Sedan    Parked at B01-F01-P07
-Select the vehicle to update (1-1, 0 to cancel):   1. Change vehicle type (current: Sedan)
-  2. Change plate number (current: ABC1234)
+Enter the plate number of the vehicle record to update (0 to cancel):   1. Change vehicle type (current: Sedan)
+  2. Correct plate number (current: OLD777)
   0. Cancel
-Enter your choice: [X] The plate number cannot be changed while the vehicle has an active
-[X] parking assignment. Exit the parking building first.
+Enter your choice: Enter the new plate number (0 to cancel): [OK] Vehicle record updated: NEW777 (Sedan).
+[i] Past parking records keep the plate and type used at that time.
 
 ============================================================
                    KING FAISAL UNIVERSITY
                 SMART CAMPUS PARKING SYSTEM
 ============================================================
-                     MANAGE MY VEHICLES
+                      VEHICLE RECORDS
 ------------------------------------------------------------
-   1. Display My Vehicles
-   2. Add Vehicle
-   3. Update Vehicle
-   4. Delete Vehicle
-   5. Search My Vehicles
+   1. My Vehicles and Visits
+   2. Add Vehicle Record
+   3. Update Vehicle Record
+   4. Delete Vehicle Record
+   5. Search Vehicle Record
    0. Back to Main Menu
 ------------------------------------------------------------
 Enter your choice: 
@@ -93,20 +88,19 @@ Enter your choice:
                    KING FAISAL UNIVERSITY
                 SMART CAMPUS PARKING SYSTEM
 ============================================================
-  Student ID: 224000001   |   Accessible Permit: No
+  Student ID: 224000005   |   Accessible Permit: Yes
 ------------------------------------------------------------
   PARKING
    1. Enter Parking Building
-   2. Confirm Parking Location
-   3. Find My Vehicle
-   4. Exit Parking Building
+   2. Find My Vehicle
+   3. Exit Parking Building
   VEHICLES
-   5. Manage My Vehicles
+   4. Vehicle Records
   INFORMATION
-   6. View Available Floors
-   7. View Parking Map
-   8. Search Parking Space
-   9. View Parking Statistics
+   5. View Available Floors
+   6. View Parking Map
+   7. Search Parking Space
+   8. View Parking Statistics
 
    0. Logout
 ------------------------------------------------------------

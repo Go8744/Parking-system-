@@ -6,7 +6,7 @@
   Loading system data from folder: tests/results/work/TC-A03
   Registered students  : 6
   Parking spaces       : 250
-  Registered vehicles  : 0
+  Vehicle records      : 0
   Assignment records   : 0 (0 active)
 [OK] System data loaded.
 

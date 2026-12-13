@@ -1,0 +1,117 @@
+
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+  Loading system data from folder: tests/results/work/TC-FL12
+  Registered students  : 6
+  Parking spaces       : 250
+  Vehicle records      : 6
+  Assignment records   : 3 (2 active)
+[OK] System data loaded.
+
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+                       STUDENT ACCESS
+------------------------------------------------------------
+  Simulation controls: [0] Shut down system   [M] Maintenance mode
+
+Enter your Student ID: 
+[OK] Access Granted.
+  Student ID           : 224000004
+  Accessible Permit    : No (Standard parking only)
+
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+  Student ID: 224000004   |   Accessible Permit: No
+------------------------------------------------------------
+  PARKING
+   1. Enter Parking Building
+   2. Find My Vehicle
+   3. Exit Parking Building
+  VEHICLES
+   4. Vehicle Records
+  INFORMATION
+   5. View Available Floors
+   6. View Parking Map
+   7. Search Parking Space
+   8. View Parking Statistics
+
+   0. Logout
+------------------------------------------------------------
+Enter your choice: 
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+                      VEHICLE RECORDS
+------------------------------------------------------------
+   1. My Vehicles and Visits
+   2. Add Vehicle Record
+   3. Update Vehicle Record
+   4. Delete Vehicle Record
+   5. Search Vehicle Record
+   0. Back to Main Menu
+------------------------------------------------------------
+Enter your choice: 
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+                   DELETE VEHICLE RECORD
+------------------------------------------------------------
+Enter the plate number of the vehicle record to delete (0 to cancel): Delete vehicle record TWO222? (Y/N): [X] Could not save vehicle data. The vehicle record was NOT deleted.
+
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+                      VEHICLE RECORDS
+------------------------------------------------------------
+   1. My Vehicles and Visits
+   2. Add Vehicle Record
+   3. Update Vehicle Record
+   4. Delete Vehicle Record
+   5. Search Vehicle Record
+   0. Back to Main Menu
+------------------------------------------------------------
+Enter your choice: 
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+  Student ID: 224000004   |   Accessible Permit: No
+------------------------------------------------------------
+  PARKING
+   1. Enter Parking Building
+   2. Find My Vehicle
+   3. Exit Parking Building
+  VEHICLES
+   4. Vehicle Records
+  INFORMATION
+   5. View Available Floors
+   6. View Parking Map
+   7. Search Parking Space
+   8. View Parking Statistics
+
+   0. Logout
+------------------------------------------------------------
+Enter your choice: [OK] Logged out. Logout ends this session only;
+[i] any active parking assignment is kept.
+
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+                       STUDENT ACCESS
+------------------------------------------------------------
+  Simulation controls: [0] Shut down system   [M] Maintenance mode
+
+Enter your Student ID: 
+============================================================
+     System shut down. All changes were already saved.
+============================================================

@@ -145,6 +145,13 @@ not_tested() {   # documents a case that is not executed automatically, with the
 K="CS210-B01"   # maintenance key
 
 # =====================================================================
+# Student menu: 1 Enter  2 Find My Vehicle  3 Exit  4 Vehicle Records
+#               5 Floors 6 Map  7 Search Parking  8 Statistics  0 Logout
+# Vehicle Records: 1 My Vehicles and Visits 2 Add 3 Update 4 Delete 5 Search 0 Back
+# Entry: plate -> type (new vehicle) or Y/N (existing record) -> floor menu
+#        -> MANDATORY parking number (or C + Y to cancel). Closing the program
+#        (end of input) at the confirmation screen leaves the entry Pending.
+# =====================================================================
 group "1. Student access"
 tc TC-A01 "Registered regular student" base "224000001, logout, shut down" '224000001\n0\n0\n' \
    "+Access Granted." "+Accessible Permit    : No (Standard parking only)" "+Logged out." \
@@ -160,211 +167,278 @@ tc TC-A05 "Letters / wrong length" base "abc, 22400, then 224000001" 'abc\n22400
 tc TC-A06 "Three invalid attempts" base "abc, 12, x!y" 'abc\n12\nx!y\n' \
    "+Too many invalid attempts." "+Gate Closed." "-Access Granted"
 tc TC-A07 "Invalid menu input does not crash" base "224000001, 15, hello, 0" '224000001\n15\nhello\n0\n0\n' \
-   "+Please enter a number between 0 and 9." "+Please enter a whole number." "+Logged out."
+   "+Please enter a number between 0 and 8." "+Please enter a whole number." "+Logged out."
 tc TC-A08 "Student menu has no building maintenance functions" base "224000001, logout" '224000001\n0\n0\n' \
    "-Add Parking Space" "-Delete Parking Space" "-Update Parking Space"
 tc TC-A09 "Input ends unexpectedly (EOF)" base "224000001 then end of input" '224000001\n' \
    "+Input stream closed. All saved data is kept." "X:0"
 
 # =====================================================================
-group "2. Vehicles"
-tc TC-V01 "Register a new vehicle (saved, linked to session ID)" base "224000001 > 5 > 2 > 'abc 1234' > Sedan" \
-   '224000001\n5\n2\nabc 1234\n1\n0\n0\n0\n' \
-   "+Vehicle ABC1234 (Sedan) registered successfully." "F:vehicles.txt:ABC1234|Sedan|224000001"
-tc TC-V02 "Retrieve saved vehicle after restart" scenario_active "224000001 > 5 > 1" '224000001\n5\n1\n0\n0\n0\n' \
-   "+ABC1234" "+Parked at B01-F01-P07"
-tc TC-V03 "Duplicate plate, different format (own vehicle)" scenario_active "224000001 > add 'ABC-1234'" \
-   '224000001\n5\n2\nABC-1234\n0\n0\n0\n0\n' "+This vehicle is already registered under your Student ID." \
-   "C:vehicles.txt:1:^ABC1234"
-tc TC-V04 "Duplicate plate of another student (owner not revealed)" scenario_active "224000005 > add 'xyz 999'" \
-   '224000005\n5\n2\nxyz 999\n0\n0\n0\n0\n' "+This plate number is already registered in the system." "-224000003"
-tc TC-V05 "Student with several vehicles" scenario_active "224000004 > 5 > 1" '224000004\n5\n1\n0\n0\n0\n' \
-   "+TWO111" "+TWO222" "+Total: 2 vehicle(s)"
-tc TC-V06 "Enter building choosing one of several vehicles" scenario_active "224000004 > 1 > vehicle 2 > accept" \
-   '224000004\n1\n2\n1\n0\n0\n' "+Your registered vehicles:" "+Selected vehicle: TWO222 (Pickup)" \
-   "+PARKING ACCESS GRANTED" "F:parking_assignments.txt:4|224000004|TWO222|1|Standard|-|"
-tc TC-V07 "Enter with saved vehicle (no re-registration)" scenario_active "224000002 > 1 > vehicle 1 > accept" \
-   '224000002\n1\n1\n1\n0\n0\n' "+Selected vehicle: ACC111 (Van)" "+Parking Type         : Accessible" "-Enter plate number"
-tc TC-V08 "Update vehicle type" scenario_active "224000004 > 5 > 3 > vehicle 1 > type > SUV" \
-   '224000004\n5\n3\n1\n1\n2\n0\n0\n0\n' "+Vehicle updated: TWO111 (SUV)." "F:vehicles.txt:TWO111|SUV|224000004"
-tc TC-V09 "Update plate number (no active assignment)" scenario_active "224000004 > update plate 'new 555'" \
-   '224000004\n5\n3\n1\n2\nnew 555\n0\n0\n0\n' "+Vehicle updated: NEW555 (Sedan)." \
-   "F:vehicles.txt:NEW555|Sedan|224000004" "!F:vehicles.txt:TWO111"
-tc TC-V10 "Plate change blocked while vehicle is parked" scenario_active "224000001 > update plate" \
-   '224000001\n5\n3\n1\n2\n0\n0\n0\n' "+The plate number cannot be changed while the vehicle has an active" \
+group "2. Vehicles (entry by Student ID; no ownership, no pre-registration)"
+tc TC-V01 "Enter with a vehicle that was never registered" base "224000001 > 1 > 'abc 1234' > Sedan > accept > 7" \
+   '224000001\n1\nabc 1234\n1\n1\n7\n0\n0\n' "+New vehicle. Its details will be saved when your entry succeeds." \
+   "+PARKING ACCESS GRANTED" "F:vehicles.txt:ABC1234|Sedan|224000001" \
+   "F:parking_assignments.txt:|224000001|ABC1234|Sedan|1|Standard|B01-F01-P07|"
+tc TC-V02 "Vehicle already in records: details retrieved and confirmed (no duplicate)" scenario_active \
+   "224000004 > 1 > 'two-111' > Y > accept > 8" '224000004\n1\ntwo-111\nY\n1\n8\n0\n0\n' \
+   "+Vehicle found in records: TWO111 (Sedan)." "C:vehicles.txt:1:^TWO111\|" \
+   "F:parking_assignments.txt:4|224000004|TWO111|Sedan|1|Standard|B01-F01-P08|"
+tc TC-V03 "Vehicle in records with corrected type" scenario_active "224000004 > 1 > TWO222 > N > SUV > accept > 8" \
+   '224000004\n1\nTWO222\nN\n2\n1\n8\n0\n0\n' "+Vehicle for this visit: TWO222 (SUV)" \
+   "F:vehicles.txt:TWO222|SUV|224000004" "F:parking_assignments.txt:4|224000004|TWO222|SUV|1|"
+tc TC-V04 "Same vehicle used by two students in two different visits" base \
+   "224000001 parks CAR100 and exits; 224000003 enters with CAR100" \
+   '224000001\n1\nCAR100\n1\n1\n7\n3\nY\n0\n224000003\n1\nCAR100\nY\n1\n8\n0\n0\n' \
+   "C:parking_assignments.txt:1:^1\|224000001\|CAR100\|Sedan\|.*\|Released$" \
+   "C:parking_assignments.txt:1:^2\|224000003\|CAR100\|Sedan\|1\|Standard\|B01-F01-P08\|.*\|Parked$" \
+   "C:vehicles.txt:1:^CAR100\|Sedan\|224000003$"
+tc TC-V05 "Vehicle with an active assignment cannot enter again (other student not revealed)" scenario_active \
+   "224000005 > 1 > 'abc1234' > 0" '224000005\n1\nabc1234\n0\n0\n0\n' \
+   "+Vehicle ABC1234 already has an active parking assignment." "+A vehicle cannot have two active assignments." \
+   "+Entry cancelled. No data was changed." "+Access Gate: CLOSED" "-224000001" \
+   "C:parking_assignments.txt:1:\|ABC1234\|"
+tc TC-V06 "No per-student vehicle limit: 6 different vehicles in 6 visits" base \
+   "224000005: 6 x (enter P100x > accept > 41 > exit)" \
+   '224000005\n1\nP1001\n1\n1\n41\n3\nY\n1\nP1002\n1\n1\n41\n3\nY\n1\nP1003\n1\n1\n41\n3\nY\n1\nP1004\n1\n1\n41\n3\nY\n1\nP1005\n1\n1\n41\n3\nY\n1\nP1006\n1\n1\n41\n3\nY\n0\n0\n' \
+   "C:parking_assignments.txt:6:\|224000005\|P100[1-6]\|Sedan\|.*Released$" "C:vehicles.txt:6:\|224000005$" "-maximum"
+tc TC-V07 "Add vehicle record (optional service)" base "224000001 > 4 > 2 > 'abc 1234' > Sedan" \
+   '224000001\n4\n2\nabc 1234\n1\n0\n0\n0\n' "+Vehicle record ABC1234 (Sedan) added." \
    "F:vehicles.txt:ABC1234|Sedan|224000001"
-tc TC-V11 "Plate change to an existing plate" scenario_active "224000004 > update plate 'TWO222'" \
-   '224000004\n5\n3\n1\n2\nTWO222\n0\n0\n0\n' "+This plate number is already registered in the system. No changes were made."
-tc TC-V12 "Delete vehicle without active assignment" scenario_active "224000004 > 5 > 4 > vehicle 2 > Y" \
-   '224000004\n5\n4\n2\nY\n0\n0\n0\n' "+Vehicle TWO222 deleted." "!F:vehicles.txt:TWO222"
-tc TC-V13 "Delete parked vehicle is refused" scenario_active "224000001 > 5 > 4 > vehicle 1" \
-   '224000001\n5\n4\n1\n0\n0\n0\n' "+Vehicle ABC1234 has an active parking assignment." "+It cannot be deleted." \
-   "F:vehicles.txt:ABC1234"
-tc TC-V14 "Delete vehicle that has history keeps the history" scenario_active "224000006 > delete OLD777 > Y" \
-   '224000006\n5\n4\n1\nY\n0\n0\n0\n' "+Vehicle OLD777 deleted." "+Past parking records of this vehicle are kept as history." \
-   "F:parking_assignments.txt:1|224000006|OLD777|2|Standard|B01-F02-P03|"
-tc TC-V15 "Search own vehicle (normalized input)" scenario_active "224000004 > 5 > 5 > 'two-111'" \
-   '224000004\n5\n5\ntwo-111\n0\n0\n0\n' "+Vehicle found." "+Plate Number         : TWO111"
-tc TC-V16 "Search another student's vehicle is not revealed" scenario_active "224000004 > search 'ABC1234'" \
-   '224000004\n5\n5\nABC1234\n0\n0\n0\n' "+No vehicle with plate 'ABC1234' is registered under your Student ID." "-224000001"
-tc TC-V17 "Invalid plate characters / length" base "224000005 > add 'A@#', 'AB'" \
-   '224000005\n5\n2\nA@#\nAB\n0\n0\n0\n0\n' "O:2:Invalid plate number" "+Vehicle registration cancelled."
-tc TC-V18 "Maximum vehicles per student" base "224000005 > add 5 vehicles > add 6th" \
-   '224000005\n5\n2\nP1001\n1\n2\nP1002\n1\n2\nP1003\n1\n2\nP1004\n1\n2\nP1005\n1\n2\n0\n0\n0\n' \
-   "+You already have the maximum of 5 registered vehicles." "C:vehicles.txt:5:224000005$"
+tc TC-V08 "Add a plate already in records: no duplicate, nobody revealed" scenario_active "224000005 > add 'ABC-1234'" \
+   '224000005\n4\n2\nABC-1234\n0\n0\n0\n' "+Vehicle ABC1234 is already in the vehicle records. No duplicate was created." \
+   "C:vehicles.txt:1:^ABC1234" "-224000001"
+tc TC-V09 "Update vehicle type (no active assignment)" scenario_active "224000005 > 4 > 3 > TWO111 > type > SUV" \
+   '224000005\n4\n3\nTWO111\n1\n2\n0\n0\n0\n' "+Vehicle record updated: TWO111 (SUV)." "F:vehicles.txt:TWO111|SUV|"
+tc TC-V10 "Correct a plate that has history: history unchanged" scenario_active "224000005 > update OLD777 plate > 'new 777'" \
+   '224000005\n4\n3\nOLD777\n2\nnew 777\n0\n0\n0\n' "+Vehicle record updated: NEW777 (Sedan)." \
+   "F:vehicles.txt:NEW777|Sedan|" "!F:vehicles.txt:OLD777|" \
+   "F:parking_assignments.txt:1|224000006|OLD777|Sedan|2|Standard|B01-F02-P03|"
+tc TC-V11 "Update refused while the vehicle has an active assignment" scenario_active "224000004 > update ABC1234" \
+   '224000004\n4\n3\nABC1234\n0\n0\n0\n' "+Vehicle ABC1234 has an active parking assignment." \
+   "+Its record cannot be changed until the vehicle exits the building." "F:vehicles.txt:ABC1234|Sedan|224000001"
+tc TC-V12 "Plate correction to an existing plate refused" scenario_active "224000004 > update TWO111 plate > TWO222" \
+   '224000004\n4\n3\nTWO111\n2\nTWO222\n0\n0\n0\n' "+Plate TWO222 is already in the vehicle records. No changes were made."
+tc TC-V13 "Delete vehicle record without active assignment" scenario_active "224000004 > 4 > 4 > TWO222 > Y" \
+   '224000004\n4\n4\nTWO222\nY\n0\n0\n0\n' "+Vehicle record TWO222 deleted." "!F:vehicles.txt:TWO222"
+tc TC-V14 "Delete refused while the vehicle has an active (Pending) assignment" scenario_active "224000004 > delete XYZ999" \
+   '224000004\n4\n4\nXYZ999\n0\n0\n0\n' "+Vehicle XYZ999 has an active parking assignment." \
+   "+It cannot be deleted until the vehicle exits the building." "F:vehicles.txt:XYZ999"
+tc TC-V15 "Delete record with history: history kept, vehicle can enter again" scenario_active \
+   "224000006 > delete OLD777 > Y; then enter with OLD777 > 9" \
+   '224000006\n4\n4\nOLD777\nY\n0\n1\nOLD777\n1\n1\n9\n0\n0\n' "+Vehicle record OLD777 deleted." \
+   "+Past parking records of this vehicle are kept as history." "+New vehicle." \
+   "F:parking_assignments.txt:1|224000006|OLD777|Sedan|2|Standard|B01-F02-P03|" "F:vehicles.txt:OLD777|Sedan|224000006"
+tc TC-V16 "Search vehicle record (normalized); no student or location of others shown" scenario_active \
+   "224000004 > 4 > 5 > 'abc-1234'" '224000004\n4\n5\nabc-1234\n0\n0\n0\n' "+Vehicle record found." \
+   "+Plate Number         : ABC1234" "+Vehicle Type         : Sedan" "-224000001" "-B01-F01-P07"
+tc TC-V17 "Search the vehicle of my own current visit shows its location" scenario_active "224000001 > 4 > 5 > ABC1234" \
+   '224000001\n4\n5\nABC1234\n0\n0\n0\n' "+Your current visit   : Parked at B01-F01-P07"
+tc TC-V18 "My Vehicles and Visits lists only my own visits" scenario_active "224000006 > 4 > 1" '224000006\n4\n1\n0\n0\n0\n' \
+   "R:OLD777 +Sedan +02 +B01-F02-P03 +30/08/2026 Released" "+Visits: 1" "-ABC1234" "-XYZ999"
+tc TC-V19 "Invalid plate characters / length at entry" base "224000005 > 1 > 'A@#', 'AB', 0" \
+   '224000005\n1\nA@#\nAB\n0\n0\n0\n' "O:2:Invalid plate number" "+Entry cancelled. No data was changed." \
+   "+Access Gate: CLOSED" "-GATE OPEN"
+tc TC-V20 "Entry cancelled at floor choice: no vehicle record is created" base "224000001 > 1 > NEW500 > Sedan > 0" \
+   '224000001\n1\nNEW500\n1\n0\n0\n0\n' "+Entry cancelled." "+Access Gate: CLOSED" "!F:vehicles.txt:NEW500" \
+   "C:parking_assignments.txt:0:^[0-9]"
+tc TC-V21 "Vehicle records array full: new plate refused, known plate still enters" vehicles_full \
+   "start; 224000001 > 1 > NEW1 (refused); 1 > VEH0001 > Y > accept > 7" \
+   '224000001\n1\nNEW1\n1\nVEH0001\nY\n1\n7\n0\n0\n' "+skipped: vehicle storage is full." \
+   "+Vehicle record storage is full. Entry cannot be recorded." "+Parking Location Confirmed." \
+   "F:parking_assignments.txt:|224000001|VEH0001|Sedan|1|Standard|B01-F01-P07|"
 
 # =====================================================================
 group "3. Floors, recommendation and capacity"
 tc TC-F01 "First run creates 250 spaces (200 Standard / 50 Accessible)" first_run "0 (shut down)" '0\n' \
    "+Creating the initial building layout." "+Parking spaces       : 250" \
    "C:parking_spaces.txt:200:\|Standard\|Available$" "C:parking_spaces.txt:50:\|Accessible\|Available$"
-tc TC-F02 "Each floor: 40 Standard + 10 Accessible" base "224000002 > 9 (statistics)" '224000002\n9\n0\n0\n' \
+tc TC-F02 "Each floor: 40 Standard + 10 Accessible" base "224000002 > 8 (statistics)" '224000002\n8\n0\n0\n' \
    "O:5:^  F0[1-5] +Standard +40 +0 +0 +40$" "O:5:^ +Accessible +10 +0 +0 +10$" \
    "C:parking_spaces.txt:40:^B01-F03-.*\|Standard\|" "C:parking_spaces.txt:10:^B01-F05-P(4[1-9]|50)\|.*\|Accessible\|"
-tc TC-F03 "Floor 1 recommended when available" base "224000001 > 6" '224000001\n6\n0\n0\n' \
+tc TC-F03 "Floor 1 recommended when available" base "224000001 > 5" '224000001\n5\n0\n0\n' \
    "+Nearest suitable floor now: Floor 01 (Standard)." "R:F01 +40 +Available  << Recommended"
-tc TC-F04 "Floor 2 recommended when Floor 1 Standard is full" floor1_standard_full "224000001 > 6" '224000001\n6\n0\n0\n' \
+tc TC-F04 "Floor 2 recommended when Floor 1 Standard is full" floor1_standard_full "224000001 > 5" '224000001\n5\n0\n0\n' \
    "+Nearest suitable floor now: Floor 02 (Standard)." "R:F01 +0 +Unavailable for you"
-tc TC-F05 "Brief example, regular student (blocked / unavailable / recommended)" brief_example "224000001 > 6" \
-   '224000001\n6\n0\n0\n' "R:F01 +0 +Blocked \(full\)" "R:F02 +0 +Unavailable for you" \
+tc TC-F05 "Brief example, regular student (blocked / unavailable / recommended)" brief_example "224000001 > 5" \
+   '224000001\n5\n0\n0\n' "R:F01 +0 +Blocked \(full\)" "R:F02 +0 +Unavailable for you" \
    "R:F03 +2 +Available  << Recommended" "R:F04 +4 +Available$" "R:F05 +6 +Available$"
-tc TC-F06 "Brief example, permit holder (same floors)" brief_example "224000002 > 6" '224000002\n6\n0\n0\n' \
+tc TC-F06 "Brief example, permit holder (same floors)" brief_example "224000002 > 5" '224000002\n5\n0\n0\n' \
    "R:F01 +0 +0 +Blocked \(full\)" "R:F02 +0 +1 +Available  << Recommended" \
    "+Nearest suitable floor now: Floor 02 (Accessible)."
 tc TC-F07 "Regular student cannot choose an Accessible-only floor" brief_example \
-   "224000001 > 1 > register > choose floor 2 > cancel" '224000001\n1\nREG100\n1\n2\n2\n0\n0\n0\n' \
-   "+Floor 02 has no available Standard capacity (Unavailable for you)." "+Access Gate: CLOSED" "-GATE OPEN"
+   "224000001 > 1 > REG100 > choose floor 2 > cancel" '224000001\n1\nREG100\n1\n2\n2\n0\n0\n0\n' \
+   "+Floor 02 has no available Standard capacity (Unavailable for you)." "+Access Gate: CLOSED" "-GATE OPEN" \
+   "!F:vehicles.txt:REG100"
 tc TC-F08 "Pending consumes capacity: 3rd student moves to next floor" brief_example \
-   "3 regular students enter one after another" \
-   '224000001\n1\nR1001\n1\n1\n0\n224000003\n1\nR1003\n1\n1\n0\n224000004\n1\nR1004\n1\n1\n0\n0\n' \
-   "F:parking_assignments.txt:224000001|R1001|3|Standard|-|" "F:parking_assignments.txt:224000003|R1003|3|Standard|-|" \
-   "F:parking_assignments.txt:224000004|R1004|4|Standard|-|"
+   "3 regular students enter; each closes the program before confirming" \
+   '224000001\n1\nR1001\n1\n1\n@@RESTART@@224000003\n1\nR1003\n1\n1\n@@RESTART@@224000004\n1\nR1004\n1\n1\n' \
+   "F:parking_assignments.txt:|224000001|R1001|Sedan|3|Standard|-|" "F:parking_assignments.txt:|224000003|R1003|Sedan|3|Standard|-|" \
+   "F:parking_assignments.txt:|224000004|R1004|Sedan|4|Standard|-|"
 tc TC-F09 "Floor becomes available again after release" floor1_standard_full \
-   "225000001 exits; 224000001 views floors" '225000001\n4\nY\n0\n224000001\n6\n0\n0\n' \
+   "225000001 exits; 224000001 views floors" '225000001\n3\nY\n0\n224000001\n5\n0\n0\n' \
    "+PARKING RELEASED" "+Nearest suitable floor now: Floor 01 (Standard)."
 tc TC-F10 "All Standard full: regular student refused, gate closed" standard_full "224000001 > 1" '224000001\n1\n0\n0\n' \
    "+No Suitable Parking Available." "+Access Gate: CLOSED" "-GATE OPEN" "-Enter plate number"
-tc TC-F11 "All Standard full: permit holder still gets Accessible" standard_full "224000002 > 6" '224000002\n6\n0\n0\n' \
+tc TC-F11 "All Standard full: permit holder still gets Accessible" standard_full "224000002 > 5" '224000002\n5\n0\n0\n' \
    "+Nearest suitable floor now: Floor 01 (Accessible)."
 tc TC-F12 "Whole building full: no entry for anyone" building_full "224000002 > 1" '224000002\n1\n0\n0\n' \
    "+No Suitable Parking Available." "+Access Gate: CLOSED" "-GATE OPEN"
-tc TC-F13 "Permit holder switches to Standard" base "224000002 > 1 > register > 3 (switch) > 1" \
-   '224000002\n1\nACC500\n1\n3\n1\n0\n0\n' "+Switched to Standard parking." "+Parking Type         : Standard"
-tc TC-F14 "Student chooses a different floor" base "224000005 > 1 > register > 2 > floor 4" \
-   '224000005\n1\nPRM100\n1\n2\n4\n0\n0\n' "+Selected Floor       : 04" "+Parking Type         : Accessible"
-tc TC-F15 "Statistics (brief example: 150 parked, 20 pending)" stats_example "224000002 > 9" '224000002\n9\n0\n0\n' \
+tc TC-F13 "Permit holder switches to Standard" base "224000002 > 1 > ACC500 > 3 (switch) > 1 > confirm 1" \
+   '224000002\n1\nACC500\n1\n3\n1\n1\n0\n0\n' "+Switched to Standard parking." "+Parking Type         : Standard" \
+   "F:parking_assignments.txt:|224000002|ACC500|Sedan|1|Standard|B01-F01-P01|"
+tc TC-F14 "Student chooses a different floor" base "224000005 > 1 > PRM100 > 2 > floor 4 > confirm 41" \
+   '224000005\n1\nPRM100\n1\n2\n4\n41\n0\n0\n' "+Selected Floor       : 04" "+Parking Type         : Accessible" \
+   "+Location             : B01-F04-P41"
+tc TC-F15 "Statistics (brief example: 150 parked, 20 pending)" stats_example "224000002 > 8" '224000002\n8\n0\n0\n' \
    "+Occupancy Rate       : 60.00 %" "+Capacity Utilization : 68.00 %" "+Available Capacity   : 80"
 
 # =====================================================================
-group "4. Two-stage assignment (Pending / Parked)"
-tc TC-P01 "Create Pending assignment; no parking number shown" base "224000001 > 1 > register > accept" \
-   '224000001\n1\nABC1234\n1\n1\n0\n0\n' "+PARKING ACCESS GRANTED" "+Status               : Pending" "+GATE OPEN" \
-   "-Parking Number" "F:parking_assignments.txt:1|224000001|ABC1234|1|Standard|-|"
-tc TC-P02 "Pending deducts exactly one capacity" base "enter, then 6 (floors)" '224000001\n1\nABC1234\n1\n1\n6\n0\n0\n' \
-   "R:F01 +39 +Available  << Recommended"
-tc TC-P03 "Choosing a full floor is refused" brief_example "224000001 > 1 > register > choose floor 1" \
+group "4. Two-stage assignment (Pending / Parked) and mandatory confirmation"
+tc TC-P01 "Entry card without parking number, then confirmation screen at once" base \
+   "224000001 > 1 > ABC1234 > Sedan > accept > 7" '224000001\n1\nABC1234\n1\n1\n7\n0\n0\n' \
+   "+PARKING ACCESS GRANTED" "+Status               : Pending" "+GATE OPEN" "-Parking Number" \
+   "+Simulation: driving to Floor 01" "+CONFIRM PARKING LOCATION" \
+   "+Confirming your parking number is required to complete your entry." "+Location saved successfully."
+tc TC-P02 "Pending deducts exactly one capacity" base "224000001 enters and closes the program; 224000003 views floors" \
+   '224000001\n1\nABC1234\n1\n1\n@@RESTART@@224000003\n5\n0\n0\n' "R:F01 +39 +Available  << Recommended"
+tc TC-P03 "Choosing a full floor is refused" brief_example "224000001 > 1 > REG100 > choose floor 1" \
    '224000001\n1\nREG100\n1\n2\n1\n0\n0\n0\n' "+Floor 01 has no available Standard capacity (Blocked (full))."
-tc TC-P04 "Confirm a valid parking number" scenario_active "224000003 > 2 > 8" '224000003\n2\n8\n0\n0\n' \
+tc TC-P04 "Confirmation is mandatory: menu not shown until a valid number" base \
+   "enter > 0, hello (refused) > 7" '224000001\n1\nABC1234\n1\n1\n0\nhello\n7\n0\n0\n' \
+   "+Parking number must be between 1 and 50." "+Invalid Parking ID." "+Parking Location Confirmed." \
+   "O:2:^   1. Enter Parking Building$"
+tc TC-P05 "Logout is not possible before confirming" scenario_active "224000003 (Pending) > 0 > 8" \
+   '224000003\n0\n8\n0\n0\n' "+Parking number must be between 1 and 50." "+Parking Location Confirmed." "O:1:Logged out."
+tc TC-P06 "Pending restored after the program was closed; must be completed at login" scenario_active \
+   "224000003 logs in (Pending from earlier) > 8" '224000003\n8\n0\n0\n' \
+   "+You have an unfinished parking entry from 01/09/2026 08:10." "+Actual parking number has not been confirmed yet." \
    "+Parking Location Confirmed." "+Location             : B01-F01-P08" \
-   "F:parking_assignments.txt:3|224000003|XYZ999|1|Standard|B01-F01-P08|" \
-   "F:parking_spaces.txt:B01-F01-P08|1|8|Standard|Occupied"
-tc TC-P05 "Pending -> Parked does not deduct capacity twice" scenario_active "6, confirm 8, 6" '224000003\n6\n2\n8\n6\n0\n0\n' \
+   "F:parking_assignments.txt:3|224000003|XYZ999|SUV|1|Standard|B01-F01-P08|" \
+   "F:parking_spaces.txt:B01-F01-P08|1|8|Standard|Occupied" "O:1:^   1. Enter Parking Building$"
+tc TC-P07 "Pending -> Parked does not deduct capacity twice" scenario_active \
+   "224000004 views floors; 224000003 confirms 8 and views floors" '224000004\n5\n0\n224000003\n8\n5\n0\n0\n' \
    "O:2:F01 +38 +Available"
-tc TC-P06 "Occupied space refused; Pending kept" scenario_active "224000003 > 2 > 7" '224000003\n2\n7\n0\n0\n0\n' \
-   "+B01-F01-P07 is already occupied." "+Your entry is still Pending." \
-   "F:parking_assignments.txt:3|224000003|XYZ999|1|Standard|-|"
-tc TC-P07 "Non-existent space / out of range" deleted_space "enter F1, confirm 10, then 55" \
-   '224000001\n1\nABC1234\n1\n1\n2\n10\n55\n0\n0\n0\n' "+Parking space B01-F01-P10 does not exist." \
-   "+Parking number must be between 1 and 50."
-tc TC-P08 "Space on a different floor refused" scenario_active "224000003 > 2 > B01-F02-P08" \
-   '224000003\n2\nB01-F02-P08\n0\n0\n0\n' "+Parking B01-F02-P08 is on Floor 02, but your entry is for Floor 01."
-tc TC-P09 "Space of a different type refused (permit holder reserved Standard)" base \
-   "224000002 > 1 > switch to Standard > confirm 45" '224000002\n1\nACC500\n1\n3\n1\n2\n45\n0\n0\n0\n' \
+tc TC-P08 "Occupied space refused; Pending kept (program closed)" scenario_active "224000003 > 7 > end of input" \
+   '224000003\n7\n' "+B01-F01-P07 is already occupied." "+Your entry is still Pending." \
+   "F:parking_assignments.txt:3|224000003|XYZ999|SUV|1|Standard|-|"
+tc TC-P09 "Non-existent space / out of range" deleted_space "enter F1, confirm 10, 55, then 11" \
+   '224000001\n1\nABC1234\n1\n1\n10\n55\n11\n0\n0\n' "+Parking space B01-F01-P10 does not exist." \
+   "+Parking number must be between 1 and 50." "+Location             : B01-F01-P11"
+tc TC-P10 "Space on a different floor refused" scenario_active "224000003 > B01-F02-P08 > 8" \
+   '224000003\nB01-F02-P08\n8\n0\n0\n' "+Parking B01-F02-P08 is on Floor 02, but your entry is for Floor 01."
+tc TC-P11 "Space of a different type refused (permit holder reserved Standard)" base \
+   "224000002 > 1 > switch to Standard > 45 > 1" '224000002\n1\nACC500\n1\n3\n1\n45\n1\n0\n0\n' \
    "+B01-F01-P45 is an Accessible space, but your entry reserved Standard parking."
-tc TC-P10 "Regular student cannot confirm an Accessible space" scenario_active "224000003 > 2 > 45" \
-   '224000003\n2\n45\n0\n0\n0\n' "+B01-F01-P45 is an Accessible space. Your Student ID has no accessible parking permit."
-tc TC-P11 "Cancel Pending returns capacity" scenario_active "224000003 > 4 > Y > 6" '224000003\n4\nY\n6\n0\n0\n' \
-   "+ENTRY CANCELLED" "+Not confirmed (reserved capacity returned)" "R:F01 +39 +Available" \
-   "C:parking_assignments.txt:1:^3\|224000003\|XYZ999\|1\|Standard\|-\|01/09/2026\|08:10\|-\|[0-9/]{10} [0-9:]{5}\|Released$"
-tc TC-P12 "Invalid Parking ID format" scenario_active "224000003 > 2 > hello" '224000003\n2\nhello\n0\n0\n0\n' \
+tc TC-P12 "Regular student cannot confirm an Accessible space" scenario_active "224000003 > 45 > 8" \
+   '224000003\n45\n8\n0\n0\n' "+B01-F01-P45 is an Accessible space. Your Student ID has no accessible parking permit."
+tc TC-P13 "Invalid Parking ID format" scenario_active "224000003 > hello > 8" '224000003\nhello\n8\n0\n0\n' \
    "+Invalid Parking ID. Use the format B01-Fxx-Pxx"
-tc TC-P13 "Second entry while active is refused" scenario_active "224000001 > 1" '224000001\n1\n0\n0\n' \
-   "+You already have an active parking assignment:" "+Access Gate: CLOSED" "-GATE OPEN"
-tc TC-P14 "Confirm when already Parked" scenario_active "224000001 > 2" '224000001\n2\n0\n0\n' \
-   "+Your parking location is already confirmed."
-tc TC-P15 "Confirm without an entry" base "224000001 > 2" '224000001\n2\n0\n0\n' "+You have no active parking entry."
+tc TC-P14 "Explicit cancellation returns capacity" scenario_active "224000003 > C > Y > 5" '224000003\nC\nY\n5\n0\n0\n' \
+   "+ENTRY CANCELLED" "+Not confirmed (reserved capacity returned)" "R:F01 +39 +Available" \
+   "C:parking_assignments.txt:1:^3\|224000003\|XYZ999\|SUV\|1\|Standard\|-\|01/09/2026\|08:10\|-\|[0-9/]{10} [0-9:]{5}\|Released$"
+tc TC-P15 "Cancellation must be confirmed (N keeps Pending)" scenario_active "224000003 > C > N > 8" \
+   '224000003\nC\nN\n8\n0\n0\n' "+Your entry is still Pending. Please enter your parking number." "+Parking Location Confirmed."
+tc TC-P16 "Second entry while the student has an active assignment is refused" scenario_active "224000001 > 1" \
+   '224000001\n1\n0\n0\n' "+You already have an active parking assignment:" "+Access Gate: CLOSED" "-GATE OPEN"
 
 # =====================================================================
 group "5. Find My Vehicle"
-tc TC-FV01 "Parked vehicle: building, floor, parking, map highlight" scenario_active "224000001 > 3 > Y" \
-   '224000001\n3\nY\n0\n0\n' "+VEHICLE FOUND" "+Location             : B01-F01-P07" "+Parking              : P07" "+07:**"
-tc TC-FV02 "Pending vehicle: location not invented" scenario_active "224000003 > 3" '224000003\n3\n0\n0\n' \
-   "+Actual parking number has not" "+been confirmed yet." "+Floor                : 01" "-VEHICLE FOUND"
-tc TC-FV03 "Registered vehicle not parked" scenario_active "224000004 > 3" '224000004\n3\n0\n0\n' \
-   "+Vehicle registered, but not" "+currently parked."
-tc TC-FV04 "No registered vehicle" scenario_active "224000005 > 3" '224000005\n3\n0\n0\n' "+No Registered Vehicle Found."
+tc TC-FV01 "Parked vehicle: plate, building, floor, parking, map highlight" scenario_active "224000001 > 2 > Y" \
+   '224000001\n2\nY\n0\n0\n' "+VEHICLE FOUND" "+Plate Number         : ABC1234" "+Location             : B01-F01-P07" \
+   "+Parking              : P07" "+07:**"
+tc TC-FV02 "Unconfirmed entry (program closed): location never invented" base \
+   "enter, close program; login > C > Y > 2" '224000001\n1\nABC1234\n1\n1\n@@RESTART@@224000001\nC\nY\n2\n0\n0\n' \
+   "+Actual parking number has not been confirmed yet." "-VEHICLE FOUND" \
+   "+No vehicle is currently parked under your Student ID."
+tc TC-FV03 "No active assignment" scenario_active "224000004 > 2" '224000004\n2\n0\n0\n' \
+   "+No vehicle is currently parked under your Student ID."
+tc TC-FV04 "Find My Vehicle follows the vehicle of the current visit (borrowed car)" scenario_active \
+   "224000006 > 1 > TWO111 > Y > accept > 9 > 2" '224000006\n1\nTWO111\nY\n1\n9\n2\nN\n0\n0\n' \
+   "+Plate Number         : TWO111" "+Location             : B01-F01-P09"
 tc TC-FV05 "Map and search never reveal other students' vehicles" scenario_active "224000004 > map F1 > search P07" \
-   '224000004\n7\n1\n8\n1\nB01-F01-P07\n0\n0\n' "+07:SO" "+Availability         : Occupied" "-ABC1234" "-224000001"
+   '224000004\n6\n1\n7\n1\nB01-F01-P07\n0\n0\n' "+07:SO" "+Availability         : Occupied" "-ABC1234" "-224000001"
 
 # =====================================================================
 group "6. Exit and release"
-tc TC-E01 "Release a Parked assignment" scenario_active "224000001 > 4 > Y" '224000001\n4\nY\n0\n0\n' \
+tc TC-E01 "Release a Parked assignment" scenario_active "224000001 > 3 > Y" '224000001\n3\nY\n0\n0\n' \
    "+PARKING RELEASED" "+Status               : Released" "+GATE OPEN" \
    "F:parking_spaces.txt:B01-F01-P07|1|7|Standard|Available" "R:Thank you."
-tc TC-E02 "Released record stored with release time" scenario_active "224000001 > 4 > Y" '224000001\n4\nY\n0\n0\n' \
-   "C:parking_assignments.txt:1:^2\|224000001\|ABC1234\|1\|Standard\|B01-F01-P07\|01/09/2026\|08:00\|01/09/2026 08:04\|[0-9]{2}/[0-9]{2}/[0-9]{4} [0-9]{2}:[0-9]{2}\|Released$"
-tc TC-E03 "Release cannot happen twice" scenario_active "4 > Y, then 4 again" '224000001\n4\nY\n4\n0\n0\n' \
+tc TC-E02 "Released record stored with release time" scenario_active "224000001 > 3 > Y" '224000001\n3\nY\n0\n0\n' \
+   "C:parking_assignments.txt:1:^2\|224000001\|ABC1234\|Sedan\|1\|Standard\|B01-F01-P07\|01/09/2026\|08:00\|01/09/2026 08:04\|[0-9]{2}/[0-9]{2}/[0-9]{4} [0-9]{2}:[0-9]{2}\|Released$"
+tc TC-E03 "Release cannot happen twice" scenario_active "3 > Y, then 3 again" '224000001\n3\nY\n3\n0\n0\n' \
    "+You have no active parking assignment." "+No parking space was changed."
 tc TC-E04 "Released space can be used by another student" scenario_active "224000001 exits; 224000003 confirms 7" \
-   '224000001\n4\nY\n0\n224000003\n2\n7\n0\n0\n' "+Location             : B01-F01-P07" "+Parking Location Confirmed."
-tc TC-E05 "Logout does not release parking (also after restart)" scenario_active "logout, restart, 224000001 > 3" \
-   '224000001\n0\n0\n@@RESTART@@224000001\n3\nN\n0\n0\n' "+Logged out." "+VEHICLE FOUND" \
-   "F:parking_assignments.txt:2|224000001|ABC1234|1|Standard|B01-F01-P07|"
-tc TC-E06 "Departure not confirmed: nothing changes" scenario_active "224000001 > 4 > N" '224000001\n4\nN\n0\n0\n' \
+   '224000001\n3\nY\n0\n224000003\n7\n0\n0\n' "+Location             : B01-F01-P07" "+Parking Location Confirmed."
+tc TC-E05 "Logout does not release parking (also after restart)" scenario_active "logout, restart, 224000001 > 2" \
+   '224000001\n0\n0\n@@RESTART@@224000001\n2\nN\n0\n0\n' "+Logged out." "+VEHICLE FOUND" \
+   "F:parking_assignments.txt:2|224000001|ABC1234|Sedan|1|Standard|B01-F01-P07|"
+tc TC-E06 "Departure not confirmed: nothing changes" scenario_active "224000001 > 3 > N" '224000001\n3\nN\n0\n0\n' \
    "+No changes made. Your assignment is still Parked." "F:parking_spaces.txt:B01-F01-P07|1|7|Standard|Occupied"
 
 # =====================================================================
-group "7. Parking records (Maintenance Mode)"
+group "7. Parking records (Maintenance Mode) - approved layout 40 Standard + 10 Accessible per floor"
 tc TC-M01 "Wrong maintenance key" base "M > wrong" 'M\nwrong\n0\n' "+Invalid maintenance key. Access denied." "-MAINTENANCE MODE\n"
-tc TC-M02 "Add a parking space" deleted_space "M > key > 2 > floor 1 > number 10 > Standard" \
+tc TC-M02 "Re-add a deleted parking space" deleted_space "M > key > 2 > floor 1 > number 10 > Standard" \
    "M\n$K\n2\n1\n10\n1\n0\n0\n" "+Parking space B01-F01-P10 (Standard) added." \
    "F:parking_spaces.txt:B01-F01-P10|1|10|Standard|Available" "+Floor 01 now has 40 Standard and 10 Accessible spaces."
 tc TC-M03 "Add duplicate Parking ID refused" base "M > key > 2 > 1 > 7" "M\n$K\n2\n1\n7\n0\n0\n" \
    "+Parking space B01-F01-P07 already exists. Duplicate IDs are not allowed."
 tc TC-M04 "Floor outside 1-5 refused" base "M > key > 2 > floor 6, 0, then 1 > 7" "M\n$K\n2\n6\n0\n1\n7\n0\n0\n" \
    "O:2:Please enter a number between 1 and 5." "+already exists"
-tc TC-M05 "Update parking type; statistics follow the records" base "M > key > 3 > B01-F05-P40 > Y; then student stats" \
-   "M\n$K\n3\nB01-F05-P40\nY\n0\n224000002\n9\n0\n0\n" "+Parking space B01-F05-P40 is now Accessible." \
-   "F:parking_spaces.txt:B01-F05-P40|5|40|Accessible|Available" "R:F05 +Standard +39 " "R:^ +Accessible +11 "
-tc TC-M06 "Delete an available parking space" base "M > key > 4 > B01-F05-P50 > Y" "M\n$K\n4\nB01-F05-P50\nY\n0\n0\n" \
+tc TC-M05 "Delete then re-add within the approved count per type" base \
+   "M > delete F02-P45 > add F02-P45 Standard (refused) > add as Accessible" \
+   "M\n$K\n4\nB01-F02-P45\nY\n2\n2\n45\n1\n2\n2\n45\n2\n0\n0\n" "+Parking space B01-F02-P45 deleted." \
+   "+Floor 02 already has 40 Standard spaces (approved maximum). The space was NOT added." \
+   "+Parking space B01-F02-P45 (Accessible) added." "C:parking_spaces.txt:10:^B01-F02-.*\|Accessible\|" \
+   "C:parking_spaces.txt:250:^B01-"
+tc TC-M06 "Type change refused when it would exceed the approved layout" base "M > key > 3 > B01-F05-P40 > type" \
+   "M\n$K\n3\nB01-F05-P40\n1\n0\n0\n" "+Floor 05 already has 10 Accessible spaces (approved maximum)." \
+   "F:parking_spaces.txt:B01-F05-P40|5|40|Standard|Available"
+tc TC-M07 "Type change allowed within the approved layout (after a deletion)" base \
+   "M > delete F05-P50 > update F05-P40 type > Y; student statistics" \
+   "M\n$K\n4\nB01-F05-P50\nY\n3\nB01-F05-P40\n1\nY\n0\n224000002\n8\n0\n0\n" \
+   "+Parking space B01-F05-P40 is now Accessible." "F:parking_spaces.txt:B01-F05-P40|5|40|Accessible|Available" \
+   "C:parking_spaces.txt:10:^B01-F05-.*\|Accessible\|" "R:F05 +Standard +39 "
+tc TC-M08 "Change location within the floor" deleted_space "M > key > 3 > B01-F01-P11 > location > 1 / 10 > Y" \
+   "M\n$K\n3\nB01-F01-P11\n2\n1\n10\nY\n0\n0\n" "+Parking space B01-F01-P11 moved to B01-F01-P10 (Standard)." \
+   "F:parking_spaces.txt:B01-F01-P10|1|10|Standard|Available" "!F:parking_spaces.txt:B01-F01-P11|"
+tc TC-M09 "Location change refused when the target floor is at its approved count" deleted_space \
+   "M > key > 3 > B01-F02-P45 > location > 1 / 10" "M\n$K\n3\nB01-F02-P45\n2\n1\n10\n0\n0\n" \
+   "+Floor 01 already has 10 Accessible spaces (approved maximum). No changes were made." \
+   "F:parking_spaces.txt:B01-F02-P45|2|45|Accessible"
+tc TC-M10 "Delete an available parking space" base "M > key > 4 > B01-F05-P50 > Y" "M\n$K\n4\nB01-F05-P50\nY\n0\n0\n" \
    "+Parking space B01-F05-P50 deleted." "!F:parking_spaces.txt:B01-F05-P50"
-tc TC-M07 "Delete an occupied space refused" scenario_active "M > key > 4 > B01-F01-P07" "M\n$K\n4\nB01-F01-P07\n0\n0\n" \
-   "+is occupied by a parked vehicle." "F:parking_spaces.txt:B01-F01-P07"
-tc TC-M08 "Delete/update refused when capacity < Parked + Pending" brief_example \
-   "2 students fill F3; M > delete P40; update P39" \
-   "224000001\n1\nR1001\n1\n1\n0\n224000003\n1\nR1003\n1\n1\n0\nM\n$K\n4\nB01-F03-P40\n3\nB01-F03-P39\n0\n0\n" \
-   "O:2:Floor 03 Standard capacity is fully reserved \(30 parked \+ 10 pending of 40 spaces\)" \
-   "F:parking_spaces.txt:B01-F03-P40|3|40|Standard" "F:parking_spaces.txt:B01-F03-P39|3|39|Standard"
-tc TC-M09 "Show occupied / available spaces" scenario_active "M > key > 1 > F1 occupied; 1 > F1 available" \
+tc TC-M11 "Delete / move of an occupied space refused" scenario_active "M > delete B01-F01-P07; update location" \
+   "M\n$K\n4\nB01-F01-P07\n3\nB01-F01-P07\n2\n0\n0\n" "O:2:is occupied by a parked vehicle." \
+   "F:parking_spaces.txt:B01-F01-P07"
+tc TC-M12 "Delete refused when capacity < Parked + Pending" brief_example \
+   "2 students take Pending on F3 (program closed); M > delete P40" \
+   "224000001\n1\nR1001\n1\n1\n@@RESTART@@224000003\n1\nR1003\n1\n1\n@@RESTART@@M\n$K\n4\nB01-F03-P40\n0\n0\n" \
+   "+Floor 03 Standard capacity is fully reserved (30 parked + 10 pending of 40 spaces)." \
+   "F:parking_spaces.txt:B01-F03-P40|3|40|Standard"
+tc TC-M13 "Show occupied / available spaces" scenario_active "M > key > 1 > F1 occupied; 1 > F1 available" \
    "M\n$K\n1\n1\n3\n1\n1\n2\n0\n0\n" "+Spaces shown: 1" "+Spaces shown: 49" "R:B01-F01-P07 +01 +P07 +Standard +Occupied"
-tc TC-M10 "Assignment records (active + history)" scenario_active "M > key > 5 > all" "M\n$K\n5\n1\n0\n0\n" \
+tc TC-M14 "Assignment records (active + history)" scenario_active "M > key > 5 > all" "M\n$K\n5\n1\n0\n0\n" \
    "+Records shown: 3 of 3" "R:Released$"
-tc TC-M11 "Consistency check reports problems without deleting data" corrupt "start; M > key > 6" "M\n$K\n6\n0\n0\n" \
+tc TC-M15 "Consistency check reports problems without deleting data" corrupt "start; M > key > 6" "M\n$K\n6\n0\n0\n" \
    "+parking availability value(s) did not match the assignments and were rebuilt." \
-   "+Assignment #2: vehicle GHOST1 is not registered." "+Records were not changed automatically." \
+   "+Assignment #2: vehicle GHOST1 is not in the vehicle records." "+Records were not changed automatically." \
    "F:parking_assignments.txt:2|224000004|GHOST1|"
+tc TC-M16 "Spaces file beyond the approved layout: extra line skipped" over_quota "0" '0\n' \
+   "+skipped: exceeds the approved Standard spaces for floor 01." "+Parking spaces       : 249" \
+   "E:parking_spaces.txt.bak"
 
 # =====================================================================
 group "8. Files and robustness"
 tc TC-FL01 "Restart restores Pending, Parked and history" base \
-   "run 1: park, pending, history; restart; run 2: find + records" \
-   "224000001\n1\nABC1234\n1\n1\n2\n7\n0\n224000003\n1\nXYZ999\n1\n1\n0\n224000006\n1\nOLD777\n1\n1\n2\n3\n4\nY\n0\n0\n@@RESTART@@224000001\n3\nN\n0\n224000003\n3\n0\nM\n$K\n5\n1\n0\n0\n" \
-   "+Assignment records   : 3 (2 active)" "+Location             : B01-F01-P07" "+Actual parking number has not" \
+   "run 1: park, history, pending (closed); restart; run 2: find + resume + records" \
+   "224000001\n1\nABC1234\n1\n1\n7\n0\n224000006\n1\nOLD777\n1\n1\n3\n3\nY\n0\n224000003\n1\nXYZ999\n1\n1\n@@RESTART@@224000001\n2\nN\n0\n224000003\n8\n0\nM\n$K\n5\n1\n0\n0\n" \
+   "+Assignment records   : 3 (2 active)" "+Location             : B01-F01-P07" "+You have an unfinished parking entry" \
    "+Records shown: 3 of 3"
 tc TC-FL02 "Missing data files (first run)" first_run "0" '0\n' "+vehicles.txt not found." \
    "+parking_assignments.txt not found." "+Parking spaces       : 250" "E:parking_spaces.txt"
 tc TC-FL03 "Empty data files" empty_files "0" '0\n' "+Creating the initial building layout." \
-   "+Registered vehicles  : 0" "+Parking spaces       : 250"
+   "+Vehicle records      : 0" "+Parking spaces       : 250"
 tc TC-FL04 "Students file missing: system does not start" no_students "(none)" '' \
    "+Cannot open" "+System cannot start. Gate Closed." "X:1"
 tc TC-FL05 "Corrupted lines skipped and original backed up" corrupt "0" '0\n' \
@@ -375,21 +449,28 @@ tc TC-FL05 "Corrupted lines skipped and original backed up" corrupt "0" '0\n' \
    "F:vehicles.txt.bak:THIS LINE IS BROKEN"
 tc TC-FL06 "Windows line endings (CR LF) in students file" crlf "224000002" '224000002\n0\n0\n' \
    "+Accessible Permit    : Yes (detected automatically)"
-tc TC-FL07 "Assignment array full: overflow line skipped, entry refused" assignments_full "start; 224000001 > 1 > vehicle 1 > accept" \
-   '224000001\n1\n1\n1\n0\n0\n' "+skipped: assignment storage is full." \
+tc TC-FL07 "Assignment array full: overflow line skipped, entry refused" assignments_full \
+   "start; 224000001 > 1 > ABC1234 > Y > accept" '224000001\n1\nABC1234\nY\n1\n0\n0\n' \
+   "+skipped: assignment storage is full." \
    "+Assignment storage is full. Entry cannot be recorded." "+Access Gate: CLOSED" "-GATE OPEN"
 
 MODE="readonly"
-tc TC-FL08 "Save failure: vehicle not registered" base "read-only data folder; add vehicle" \
-   '224000001\n5\n2\nABC1234\n1\n0\n0\n0\n' "+Could not save vehicle data. The vehicle was NOT registered." \
-   "-registered successfully" "!F:vehicles.txt:ABC1234"
-tc TC-FL09 "Save failure: gate stays closed" scenario_active "read-only data folder; 224000004 enters" \
-   '224000004\n1\n1\n1\n0\n0\n' "+Could not save the parking assignment. Entry was NOT granted." \
-   "+Access Gate: CLOSED" "-GATE OPEN" "-PARKING ACCESS GRANTED"
-tc TC-FL10 "Save failure: confirmation not recorded" scenario_active "read-only data folder; 224000003 confirms 8" \
-   '224000003\n2\n8\n0\n0\n' "+Location NOT confirmed; entry is still Pending." "-Parking Location Confirmed."
+tc TC-FL08 "Save failure: vehicle record not added" base "read-only data folder; add vehicle record" \
+   '224000001\n4\n2\nABC1234\n1\n0\n0\n0\n' "+Could not save vehicle data. The vehicle record was NOT added." \
+   "-Vehicle record ABC1234 (Sedan) added." "!F:vehicles.txt:ABC1234"
+tc TC-FL09 "Save failure at entry: gate stays closed, nothing saved" scenario_active \
+   "read-only data folder; 224000004 enters with NEW900" '224000004\n1\nNEW900\n1\n1\n0\n0\n' \
+   "+Could not save the parking entry. Entry was NOT granted." "+Access Gate: CLOSED" "-GATE OPEN" \
+   "-PARKING ACCESS GRANTED" "!F:vehicles.txt:NEW900" "C:parking_assignments.txt:3:^[0-9]"
+tc TC-FL10 "Save failure: confirmation not recorded, entry stays Pending" scenario_active \
+   "read-only data folder; 224000003 confirms 8, then program closed" '224000003\n8\n' \
+   "+Location NOT confirmed; entry is still Pending." "-Parking Location Confirmed." \
+   "F:parking_assignments.txt:3|224000003|XYZ999|SUV|1|Standard|-|"
 tc TC-FL11 "Save failure: release not recorded" scenario_active "read-only data folder; 224000001 exits" \
-   '224000001\n4\nY\n0\n0\n' "+Could not save the assignment. Parking was NOT released." "-PARKING RELEASED"
+   '224000001\n3\nY\n0\n0\n' "+Could not save the assignment. Parking was NOT released." "-PARKING RELEASED"
+tc TC-FL12 "Save failure: vehicle record not deleted" scenario_active "read-only data folder; delete TWO222" \
+   '224000004\n4\n4\nTWO222\nY\n0\n0\n0\n' "+Could not save vehicle data. The vehicle record was NOT deleted." \
+   "F:vehicles.txt:TWO222"
 MODE="normal"
 
 not_tested TC-NT01 "Student changes own permit" "There is no menu path or input that edits students.txt (by design). TC-A01 checks the file is unchanged after a session."

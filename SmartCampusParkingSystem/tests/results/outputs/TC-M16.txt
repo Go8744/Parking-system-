@@ -1,0 +1,26 @@
+
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+  Loading system data from folder: tests/results/work/TC-M16
+[!] parking_spaces.txt line 43 skipped: exceeds the approved Standard spaces for floor 01.
+[!] 1 invalid line(s) ignored. Original kept in tests/results/work/TC-M16/parking_spaces.txt.bak
+  Registered students  : 6
+  Parking spaces       : 249
+  Vehicle records      : 0
+  Assignment records   : 0 (0 active)
+[OK] System data loaded.
+
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+                       STUDENT ACCESS
+------------------------------------------------------------
+  Simulation controls: [0] Shut down system   [M] Maintenance mode
+
+Enter your Student ID: 
+============================================================
+     System shut down. All changes were already saved.
+============================================================

@@ -6,7 +6,7 @@
   Loading system data from folder: tests/results/work/TC-M03
   Registered students  : 6
   Parking spaces       : 250
-  Registered vehicles  : 0
+  Vehicle records      : 0
   Assignment records   : 0 (0 active)
 [OK] System data loaded.
 
@@ -37,7 +37,7 @@ Enter maintenance key: [OK] Maintenance mode opened.
 
    1. Display Parking Spaces (all / available / occupied)
    2. Add Parking Space
-   3. Update Parking Space Type
+   3. Update Parking Space (type / location)
    4. Delete Parking Space
    5. View Assignment Records
    6. Check Data Consistency
@@ -62,7 +62,7 @@ Floor number (1-5): Parking number (1-50): [X] Parking space B01-F01-P07 already
 
    1. Display Parking Spaces (all / available / occupied)
    2. Add Parking Space
-   3. Update Parking Space Type
+   3. Update Parking Space (type / location)
    4. Delete Parking Space
    5. View Assignment Records
    6. Check Data Consistency

@@ -1,5 +1,5 @@
 # TEST DATA
-# Format: PlateNumber|VehicleType|StudentID
+# Format: PlateNumber|VehicleType|LastStudentID
 ABC1234|Sedan|224000001
 GOOD55|SUV|224000005
 THIS LINE IS BROKEN

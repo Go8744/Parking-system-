@@ -6,8 +6,8 @@
   Loading system data from folder: tests/results/work/TC-V04
   Registered students  : 6
   Parking spaces       : 250
-  Registered vehicles  : 6
-  Assignment records   : 3 (2 active)
+  Vehicle records      : 0
+  Assignment records   : 0 (0 active)
 [OK] System data loaded.
 
 ============================================================
@@ -20,27 +20,26 @@
 
 Enter your Student ID: 
 [OK] Access Granted.
-  Student ID           : 224000005
-  Accessible Permit    : Yes (detected automatically)
+  Student ID           : 224000001
+  Accessible Permit    : No (Standard parking only)
 
 ============================================================
                    KING FAISAL UNIVERSITY
                 SMART CAMPUS PARKING SYSTEM
 ============================================================
-  Student ID: 224000005   |   Accessible Permit: Yes
+  Student ID: 224000001   |   Accessible Permit: No
 ------------------------------------------------------------
   PARKING
    1. Enter Parking Building
-   2. Confirm Parking Location
-   3. Find My Vehicle
-   4. Exit Parking Building
+   2. Find My Vehicle
+   3. Exit Parking Building
   VEHICLES
-   5. Manage My Vehicles
+   4. Vehicle Records
   INFORMATION
-   6. View Available Floors
-   7. View Parking Map
-   8. Search Parking Space
-   9. View Parking Statistics
+   5. View Available Floors
+   6. View Parking Map
+   7. Search Parking Space
+   8. View Parking Statistics
 
    0. Logout
 ------------------------------------------------------------
@@ -49,57 +48,292 @@ Enter your choice:
                    KING FAISAL UNIVERSITY
                 SMART CAMPUS PARKING SYSTEM
 ============================================================
-                     MANAGE MY VEHICLES
+                   ENTER PARKING BUILDING
 ------------------------------------------------------------
-   1. Display My Vehicles
-   2. Add Vehicle
-   3. Update Vehicle
-   4. Delete Vehicle
-   5. Search My Vehicles
-   0. Back to Main Menu
-------------------------------------------------------------
+[i] Enter the vehicle you are driving now. Entry depends on your Student ID,
+[i] so any vehicle may be used (no pre-registration is needed).
+Enter plate number (e.g. ABC 1234), or 0 to cancel: [i] New vehicle. Its details will be saved when your entry succeeds.
+  Vehicle types:
+   1. Sedan
+   2. SUV
+   3. Pickup
+   4. Van
+   5. Other
+Select vehicle type (1-5): 
+  Vehicle for this visit: CAR100 (Sedan)
+
+  FLOOR AVAILABILITY - BUILDING B01  (available capacity)
+  Floor   Standard   Status
+  --------------------------------------------------------
+  F01     40         Available  << Recommended
+  F02     40         Available
+  F03     40         Available
+  F04     40         Available
+  F05     40         Available
+  --------------------------------------------------------
+  Unavailable for you = only Accessible (permit) capacity remains.
+
+  Recommended: Floor 01 - Standard parking
+  (nearest suitable floor, searching from Floor 01 at the entrance)
+
+   1. Accept recommendation
+   2. Choose another floor (Standard parking)
+   0. Cancel entry
 Enter your choice: 
 ============================================================
                    KING FAISAL UNIVERSITY
                 SMART CAMPUS PARKING SYSTEM
 ============================================================
-                        ADD VEHICLE
-------------------------------------------------------------
-Enter plate number (e.g. ABC 1234), or 0 to cancel: [X] This plate number is already registered in the system.
-Enter plate number (e.g. ABC 1234), or 0 to cancel: [i] Vehicle registration cancelled.
+                   PARKING ACCESS GRANTED
+
+  Student ID           : 224000001
+  Plate Number         : CAR100
+  Vehicle Type         : Sedan
+  Building ID          : B01
+  Selected Floor       : 01
+  Parking Type         : Standard
+  Entry Date           : 13/12/2026
+  Entry Time           : 11:15
+
+  Status               : Pending
+
+                   >>>   GATE OPEN   <<<
+
+             Please park in an available space
+               of your selected parking type.
+
+            You must confirm your actual parking
+                number right after parking.
+============================================================
+
+[i] Simulation: driving to Floor 01 ...
+[i] Park in any free Standard space on this floor and
+[i] read the space number written on the ground.
+
+============================================================
+                  CONFIRM PARKING LOCATION
+============================================================
+  Plate Number         : CAR100
+  Building             : B01
+  Floor                : 01
+  Type                 : Standard
+
+[i] Confirming your parking number is required to complete your entry.
+Enter your actual parking number (1-50) or full Parking ID, or C to cancel this entry: 
+[OK] Parking Location Confirmed.
+  Plate Number         : CAR100
+  Building             : B01
+  Floor                : 01
+  Parking              : P07
+  Location             : B01-F01-P07
+  Status               : Parked
+[OK] Location saved successfully. Your entry is complete.
 
 ============================================================
                    KING FAISAL UNIVERSITY
                 SMART CAMPUS PARKING SYSTEM
 ============================================================
-                     MANAGE MY VEHICLES
+  Student ID: 224000001   |   Accessible Permit: No
 ------------------------------------------------------------
-   1. Display My Vehicles
-   2. Add Vehicle
-   3. Update Vehicle
-   4. Delete Vehicle
-   5. Search My Vehicles
-   0. Back to Main Menu
+  PARKING
+   1. Enter Parking Building
+   2. Find My Vehicle
+   3. Exit Parking Building
+  VEHICLES
+   4. Vehicle Records
+  INFORMATION
+   5. View Available Floors
+   6. View Parking Map
+   7. Search Parking Space
+   8. View Parking Statistics
+
+   0. Logout
 ------------------------------------------------------------
 Enter your choice: 
 ============================================================
                    KING FAISAL UNIVERSITY
                 SMART CAMPUS PARKING SYSTEM
 ============================================================
-  Student ID: 224000005   |   Accessible Permit: Yes
+                   EXIT PARKING BUILDING
+------------------------------------------------------------
+  Assignment ID        : 1
+  Plate Number         : CAR100
+  Vehicle Type         : Sedan
+  Building             : B01
+  Floor                : 01
+  Parking Type         : Standard
+  Parking              : B01-F01-P07
+  Entry                : 13/12/2026 11:15
+  Status               : Parked
+Confirm departure and release this parking space? (Y/N): 
+============================================================
+                      PARKING RELEASED
+============================================================
+  Plate Number         : CAR100
+  Building             : B01
+  Floor                : 01
+  Parking              : P07
+
+  Status               : Released
+
+                   >>>   GATE OPEN   <<<
+
+                         Thank you.
+============================================================
+
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+  Student ID: 224000001   |   Accessible Permit: No
 ------------------------------------------------------------
   PARKING
    1. Enter Parking Building
-   2. Confirm Parking Location
-   3. Find My Vehicle
-   4. Exit Parking Building
+   2. Find My Vehicle
+   3. Exit Parking Building
   VEHICLES
-   5. Manage My Vehicles
+   4. Vehicle Records
   INFORMATION
-   6. View Available Floors
-   7. View Parking Map
-   8. Search Parking Space
-   9. View Parking Statistics
+   5. View Available Floors
+   6. View Parking Map
+   7. Search Parking Space
+   8. View Parking Statistics
+
+   0. Logout
+------------------------------------------------------------
+Enter your choice: [OK] Logged out. Logout ends this session only;
+[i] any active parking assignment is kept.
+
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+                       STUDENT ACCESS
+------------------------------------------------------------
+  Simulation controls: [0] Shut down system   [M] Maintenance mode
+
+Enter your Student ID: 
+[OK] Access Granted.
+  Student ID           : 224000003
+  Accessible Permit    : No (Standard parking only)
+
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+  Student ID: 224000003   |   Accessible Permit: No
+------------------------------------------------------------
+  PARKING
+   1. Enter Parking Building
+   2. Find My Vehicle
+   3. Exit Parking Building
+  VEHICLES
+   4. Vehicle Records
+  INFORMATION
+   5. View Available Floors
+   6. View Parking Map
+   7. Search Parking Space
+   8. View Parking Statistics
+
+   0. Logout
+------------------------------------------------------------
+Enter your choice: 
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+                   ENTER PARKING BUILDING
+------------------------------------------------------------
+[i] Enter the vehicle you are driving now. Entry depends on your Student ID,
+[i] so any vehicle may be used (no pre-registration is needed).
+Enter plate number (e.g. ABC 1234), or 0 to cancel: [i] Vehicle found in records: CAR100 (Sedan).
+Is the vehicle type correct? (Y/N): 
+  Vehicle for this visit: CAR100 (Sedan)
+
+  FLOOR AVAILABILITY - BUILDING B01  (available capacity)
+  Floor   Standard   Status
+  --------------------------------------------------------
+  F01     40         Available  << Recommended
+  F02     40         Available
+  F03     40         Available
+  F04     40         Available
+  F05     40         Available
+  --------------------------------------------------------
+  Unavailable for you = only Accessible (permit) capacity remains.
+
+  Recommended: Floor 01 - Standard parking
+  (nearest suitable floor, searching from Floor 01 at the entrance)
+
+   1. Accept recommendation
+   2. Choose another floor (Standard parking)
+   0. Cancel entry
+Enter your choice: 
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+                   PARKING ACCESS GRANTED
+
+  Student ID           : 224000003
+  Plate Number         : CAR100
+  Vehicle Type         : Sedan
+  Building ID          : B01
+  Selected Floor       : 01
+  Parking Type         : Standard
+  Entry Date           : 13/12/2026
+  Entry Time           : 11:15
+
+  Status               : Pending
+
+                   >>>   GATE OPEN   <<<
+
+             Please park in an available space
+               of your selected parking type.
+
+            You must confirm your actual parking
+                number right after parking.
+============================================================
+
+[i] Simulation: driving to Floor 01 ...
+[i] Park in any free Standard space on this floor and
+[i] read the space number written on the ground.
+
+============================================================
+                  CONFIRM PARKING LOCATION
+============================================================
+  Plate Number         : CAR100
+  Building             : B01
+  Floor                : 01
+  Type                 : Standard
+
+[i] Confirming your parking number is required to complete your entry.
+Enter your actual parking number (1-50) or full Parking ID, or C to cancel this entry: 
+[OK] Parking Location Confirmed.
+  Plate Number         : CAR100
+  Building             : B01
+  Floor                : 01
+  Parking              : P08
+  Location             : B01-F01-P08
+  Status               : Parked
+[OK] Location saved successfully. Your entry is complete.
+
+============================================================
+                   KING FAISAL UNIVERSITY
+                SMART CAMPUS PARKING SYSTEM
+============================================================
+  Student ID: 224000003   |   Accessible Permit: No
+------------------------------------------------------------
+  PARKING
+   1. Enter Parking Building
+   2. Find My Vehicle
+   3. Exit Parking Building
+  VEHICLES
+   4. Vehicle Records
+  INFORMATION
+   5. View Available Floors
+   6. View Parking Map
+   7. Search Parking Space
+   8. View Parking Statistics
 
    0. Logout
 ------------------------------------------------------------

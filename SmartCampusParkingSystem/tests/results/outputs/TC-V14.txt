@@ -6,7 +6,7 @@
   Loading system data from folder: tests/results/work/TC-V14
   Registered students  : 6
   Parking spaces       : 250
-  Registered vehicles  : 6
+  Vehicle records      : 6
   Assignment records   : 3 (2 active)
 [OK] System data loaded.
 
@@ -20,27 +20,26 @@
 
 Enter your Student ID: 
 [OK] Access Granted.
-  Student ID           : 224000006
+  Student ID           : 224000004
   Accessible Permit    : No (Standard parking only)
 
 ============================================================
                    KING FAISAL UNIVERSITY
                 SMART CAMPUS PARKING SYSTEM
 ============================================================
-  Student ID: 224000006   |   Accessible Permit: No
+  Student ID: 224000004   |   Accessible Permit: No
 ------------------------------------------------------------
   PARKING
    1. Enter Parking Building
-   2. Confirm Parking Location
-   3. Find My Vehicle
-   4. Exit Parking Building
+   2. Find My Vehicle
+   3. Exit Parking Building
   VEHICLES
-   5. Manage My Vehicles
+   4. Vehicle Records
   INFORMATION
-   6. View Available Floors
-   7. View Parking Map
-   8. Search Parking Space
-   9. View Parking Statistics
+   5. View Available Floors
+   6. View Parking Map
+   7. Search Parking Space
+   8. View Parking Statistics
 
    0. Logout
 ------------------------------------------------------------
@@ -49,13 +48,13 @@ Enter your choice:
                    KING FAISAL UNIVERSITY
                 SMART CAMPUS PARKING SYSTEM
 ============================================================
-                     MANAGE MY VEHICLES
+                      VEHICLE RECORDS
 ------------------------------------------------------------
-   1. Display My Vehicles
-   2. Add Vehicle
-   3. Update Vehicle
-   4. Delete Vehicle
-   5. Search My Vehicles
+   1. My Vehicles and Visits
+   2. Add Vehicle Record
+   3. Update Vehicle Record
+   4. Delete Vehicle Record
+   5. Search Vehicle Record
    0. Back to Main Menu
 ------------------------------------------------------------
 Enter your choice: 
@@ -63,25 +62,22 @@ Enter your choice:
                    KING FAISAL UNIVERSITY
                 SMART CAMPUS PARKING SYSTEM
 ============================================================
-                       DELETE VEHICLE
+                   DELETE VEHICLE RECORD
 ------------------------------------------------------------
-  No.  Plate        Type     Parking Status
-  --------------------------------------------------------
-  1.   OLD777       Sedan    Not parked
-Select the vehicle to delete (1-1, 0 to cancel): Delete vehicle OLD777? (Y/N): [OK] Vehicle OLD777 deleted.
-[i] Past parking records of this vehicle are kept as history.
+Enter the plate number of the vehicle record to delete (0 to cancel): [X] Vehicle XYZ999 has an active parking assignment.
+[X] It cannot be deleted until the vehicle exits the building.
 
 ============================================================
                    KING FAISAL UNIVERSITY
                 SMART CAMPUS PARKING SYSTEM
 ============================================================
-                     MANAGE MY VEHICLES
+                      VEHICLE RECORDS
 ------------------------------------------------------------
-   1. Display My Vehicles
-   2. Add Vehicle
-   3. Update Vehicle
-   4. Delete Vehicle
-   5. Search My Vehicles
+   1. My Vehicles and Visits
+   2. Add Vehicle Record
+   3. Update Vehicle Record
+   4. Delete Vehicle Record
+   5. Search Vehicle Record
    0. Back to Main Menu
 ------------------------------------------------------------
 Enter your choice: 
@@ -89,20 +85,19 @@ Enter your choice:
                    KING FAISAL UNIVERSITY
                 SMART CAMPUS PARKING SYSTEM
 ============================================================
-  Student ID: 224000006   |   Accessible Permit: No
+  Student ID: 224000004   |   Accessible Permit: No
 ------------------------------------------------------------
   PARKING
    1. Enter Parking Building
-   2. Confirm Parking Location
-   3. Find My Vehicle
-   4. Exit Parking Building
+   2. Find My Vehicle
+   3. Exit Parking Building
   VEHICLES
-   5. Manage My Vehicles
+   4. Vehicle Records
   INFORMATION
-   6. View Available Floors
-   7. View Parking Map
-   8. Search Parking Space
-   9. View Parking Statistics
+   5. View Available Floors
+   6. View Parking Map
+   7. Search Parking Space
+   8. View Parking Statistics
 
    0. Logout
 ------------------------------------------------------------

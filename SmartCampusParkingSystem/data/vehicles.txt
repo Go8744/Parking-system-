@@ -1,2 +1,2 @@
-# Smart Campus Parking System - Registered vehicles
-# Format: PlateNumber|VehicleType|StudentID
+# Smart Campus Parking System - Vehicle records (no ownership; any registered student may use any vehicle)
+# Format: PlateNumber|VehicleType|LastStudentID
