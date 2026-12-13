@@ -93,7 +93,7 @@ Enter your choice:
   Selected Floor       : 01
   Parking Type         : Standard
   Entry Date           : 13/12/2026
-  Entry Time           : 11:15
+  Entry Time           : 11:35
 
   Status               : Pending
 
@@ -163,7 +163,7 @@ Enter your choice:
   Floor                : 01
   Parking Type         : Standard
   Parking              : B01-F01-P07
-  Entry                : 13/12/2026 11:15
+  Entry                : 13/12/2026 11:35
   Status               : Parked
 Confirm departure and release this parking space? (Y/N): 
 ============================================================
@@ -281,7 +281,7 @@ Enter your choice:
   Selected Floor       : 01
   Parking Type         : Standard
   Entry Date           : 13/12/2026
-  Entry Time           : 11:15
+  Entry Time           : 11:35
 
   Status               : Pending
 

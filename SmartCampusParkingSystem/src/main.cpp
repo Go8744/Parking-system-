@@ -63,6 +63,10 @@ void runStudentSession(SystemData& data, int studentIndex)
     }
 }
 
+// main: نقطة بداية البرنامج.
+// argc و argv: عدد ووسائط سطر الأوامر. إذا كُتب اسم مجلد بعد اسم البرنامج
+// (مثل SmartParking.exe tests\fixtures\base) نقرأ البيانات منه بدل مجلد data،
+// وهذا ما تستخدمه الاختبارات حتى لا تتغير بيانات التشغيل الأصلية.
 int main(int argc, char* argv[])
 {
     // static: المصفوفات كبيرة (آلاف السجلات)، فنضعها في الذاكرة الثابتة بدل

@@ -1,6 +1,6 @@
 # Test Results — Smart Campus Parking System
 
-> Generated automatically by `tests/run_tests.sh` on 13/12/2026 11:15 (Linux, g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0).
+> Generated automatically by `tests/run_tests.sh` on 13/12/2026 11:35 (Linux, g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0).
 > Every **Actual Output** below was produced by running the real program; nothing was written by hand.
 > Full console output of each case: `tests/results/outputs/<ID>.txt`.
 
@@ -149,7 +149,7 @@
 | **TC-FL12** Save failure: vehicle record not deleted | read-only data folder; delete TWO222 | `Could not save vehicle data. The vehicle record was NOT deleted.`; vehicles.txt has `TWO222`;  | Enter the plate number of the vehicle record to delete (0 to cancel): Delete vehicle record TWO222? (Y/N): [X] Could not save vehicle data. The vehicle record was NOT deleted. | **PASS** |
 | **TC-NT01** Student changes own permit | - | - | Not tested automatically: There is no menu path or input that edits students.txt (by design). TC-A01 checks the file is unchanged after a session. | **NOT TESTED** |
 | **TC-NT02** Statistics with 0 parking spaces (UI) | - | - | Not tested automatically: Reaching 0 spaces needs 250 manual deletions; division by zero is covered by unit test 'Percentage with total 0 returns 0'. | **NOT TESTED** |
-| **TC-NT03** Windows build and console | - | - | Not tested automatically: Tests ran on Linux (g++). The program uses only standard C++; build steps for Windows are in README.md and must be run by the team. | **NOT TESTED** |
+| **TC-NT03** Windows build and console | - | - | Not tested automatically: Tests ran on Linux (g++). The code also compiled for Windows with MinGW-w64 g++ 13 (C++11/C++17, no warnings), but the .exe was not run on Windows. Steps: docs/Windows_Trial_Guide_AR.md; must be run by the team. | **NOT TESTED** |
 
 
 ### Unit test output

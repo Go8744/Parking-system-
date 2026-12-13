@@ -93,7 +93,7 @@ Enter your choice:
   Selected Floor       : 01
   Parking Type         : Standard
   Entry Date           : 13/12/2026
-  Entry Time           : 11:15
+  Entry Time           : 11:35
 
   Status               : Pending
 
@@ -235,7 +235,7 @@ Enter your choice:
   Selected Floor       : 01
   Parking Type         : Standard
   Entry Date           : 13/12/2026
-  Entry Time           : 11:15
+  Entry Time           : 11:35
 
   Status               : Pending
 
@@ -305,7 +305,7 @@ Enter your choice:
   Floor                : 01
   Parking Type         : Standard
   Parking              : B01-F01-P03
-  Entry                : 13/12/2026 11:15
+  Entry                : 13/12/2026 11:35
   Status               : Parked
 Confirm departure and release this parking space? (Y/N): 
 ============================================================
@@ -429,7 +429,7 @@ Enter your choice:
   Selected Floor       : 01
   Parking Type         : Standard
   Entry Date           : 13/12/2026
-  Entry Time           : 11:15
+  Entry Time           : 11:35
 
   Status               : Pending
 
@@ -566,7 +566,7 @@ Enter your Student ID:
   Accessible Permit    : No (Standard parking only)
 [i] Active parking: XYZ999 is Pending on Floor 01 (parking number not confirmed).
 
-[!] You have an unfinished parking entry from 13/12/2026 11:15.
+[!] You have an unfinished parking entry from 13/12/2026 11:35.
 [!] Actual parking number has not been confirmed yet.
 [i] You must confirm your parking number or cancel the entry before
 [i] using other services.
@@ -657,9 +657,9 @@ Enter your choice:
 Select filter: 
  ID   Student    Plate      Fl  Type       Parking      Entry            Status
  --------------------------------------------------------------------------------
- 1    224000001  ABC1234    01  Standard   B01-F01-P07  13/12/2026 11:15 Parked
- 2    224000006  OLD777     01  Standard   B01-F01-P03  13/12/2026 11:15 Released
- 3    224000003  XYZ999     01  Standard   B01-F01-P08  13/12/2026 11:15 Parked
+ 1    224000001  ABC1234    01  Standard   B01-F01-P07  13/12/2026 11:35 Parked
+ 2    224000006  OLD777     01  Standard   B01-F01-P03  13/12/2026 11:35 Released
+ 3    224000003  XYZ999     01  Standard   B01-F01-P08  13/12/2026 11:35 Parked
  --------------------------------------------------------------------------------
   Records shown: 3 of 3
 

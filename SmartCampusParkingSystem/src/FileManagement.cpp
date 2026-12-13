@@ -471,6 +471,9 @@ bool saveVehicles(const SystemData& data)
     return replaceFile(tempPath, finalPath);
 }
 
+// saveParkingSpaces: تحفظ المواقف الـ 250 (أو العدد الحالي) بالطريقة الآمنة نفسها:
+// الكتابة في ملف .tmp ثم استبدال الأصلي. ترجع false إذا فشلت الكتابة،
+// فتتراجع الدالة المستدعية عن التعديل ولا تعرض رسالة نجاح.
 bool saveParkingSpaces(const SystemData& data)
 {
     string finalPath = buildFilePath(data.dataFolder, PARKING_SPACES_FILE);
@@ -500,6 +503,9 @@ bool saveParkingSpaces(const SystemData& data)
     return replaceFile(tempPath, finalPath);
 }
 
+// saveParkingAssignments: تحفظ كل التخصيصات (النشطة والتاريخية) في 12 حقلًا.
+// هذا الملف هو "مصدر الحقيقة" للإشغال والسعة، لذلك فشل حفظه يلغي العملية
+// (مثلًا لا تُفتح البوابة عند الدخول).
 bool saveParkingAssignments(const SystemData& data)
 {
     string finalPath = buildFilePath(data.dataFolder, ASSIGNMENTS_FILE);

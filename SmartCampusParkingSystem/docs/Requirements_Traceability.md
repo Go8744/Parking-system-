@@ -45,7 +45,7 @@ How to read the columns:
 | V-14 | Privacy: no other student's vehicle data | search / map / info functions | TC-V05, TC-V08, TC-V16, TC-V18, TC-FV05 | Implemented | PASS |
 | V-15 | Statistics: occupancy vs capacity utilization; no division by zero | `displayParkingStatistics`, `calculatePercentage` | TC-F15, unit test, TC-NT02 | Implemented | PASS (0-space case: unit test only) |
 | V-16 | Arabic teaching comments in every file | all `src/*.cpp`, `include/*.h` | review | Implemented | — |
-| V-17 | Builds and runs on Windows | `build.bat`, README §2 | TC-NT03 | Instructions written | **Not tested** |
+| V-17 | Builds and runs on Windows | `build.bat`, `run.bat`, README §2, `Windows_Trial_Guide_AR.md` | TC-NT03 | Compiles for Windows (MinGW-w64 cross-compile, no warnings) | **Run on Windows not tested** |
 | V-18 | Entry depends on Student ID only: no vehicle ownership, no pre-registration, no per-student vehicle limit | `readEntryVehicle`, `createPendingAssignment` | TC-V01, TC-V04, TC-V06 | Implemented | PASS |
 | V-19 | One active assignment per student and per vehicle | `findActiveAssignmentByStudent/ByPlate`, `createPendingAssignment` | TC-V05, TC-P16 | Implemented | PASS |
 | V-20 | Mandatory confirmation of the parking number (no return to the menu; explicit cancel only) | `enterParkingBuilding`, `confirmParkingLocation`, `cancelPendingAssignment` | TC-P01, TC-P04, TC-P05, TC-P14, TC-P15 | Implemented | PASS |

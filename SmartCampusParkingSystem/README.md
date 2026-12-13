@@ -51,6 +51,7 @@ SmartCampusParkingSystem/
 ├── docs/                     analysis, proposal, design, pseudocode, flowcharts,
 │                             traceability, Arabic learning guide, report drafts
 ├── build.bat                 Windows build (MinGW g++)
+├── run.bat                   Windows start (switches to the project folder)
 └── build.sh                  Linux / macOS / Git Bash build
 ```
 
@@ -65,10 +66,13 @@ The program needs only standard C++ (C++11 or newer; C++17 recommended). It has 
 machine-specific paths. **Always run it from the project folder**, because it reads the `data` folder relative to
 the current directory.
 
-### Option A — Command line (MinGW g++, e.g. the one installed with Code::Blocks or MSYS2)
-1. Open *Command Prompt* in the `SmartCampusParkingSystem` folder.
-2. Run `build.bat`.
-3. Run `build\SmartParking.exe`.
+> A step-by-step Arabic guide for getting the files, building, running a trial scenario and evaluating the user
+> experience is in `docs/Windows_Trial_Guide_AR.md`.
+
+### Option A — Double-click (MinGW g++, e.g. the one installed with Code::Blocks or MSYS2)
+1. Double-click `build.bat` in the `SmartCampusParkingSystem` folder (or run it from *Command Prompt*).
+2. Double-click `run.bat`. It switches to the project folder (so the program finds `data`) and keeps the window
+   open at the end. Do not double-click `build\SmartParking.exe` directly: it would look for `data` inside `build`.
 
 ### Option B — Code::Blocks
 1. *File → New → Project → Console application (C++)*, save it **inside** the `SmartCampusParkingSystem` folder.
@@ -97,8 +101,9 @@ bash build.sh
 ./build/SmartParking
 ```
 
-> Status: the build and all tests were run on **Linux** (g++ 13 and clang++ 18). The Windows steps above have
-> **not yet been tested** by us. Please try one option and report any problem.
+> Status: the build and all tests were run on **Linux** (g++ 13 and clang++ 18). The code was also compiled as a
+> Windows program with MinGW-w64 g++ 13 (C++11 and C++17, no errors, no warnings), but the `.exe` was **not run on
+> Windows**. Please try one option and report any problem.
 
 ---
 
@@ -225,6 +230,7 @@ To regenerate the fixtures: `python3 tests/fixtures/make_fixtures.py`.
 | `docs/Data_Description.md` | Structures, arrays, files, relationships |
 | `docs/Pseudocode.md` | Pseudocode that matches the implementation |
 | `docs/Flowcharts.md` | Mermaid flowcharts (render on GitHub / mermaid.live) |
+| `docs/Windows_Trial_Guide_AR.md` | (Arabic) getting the files, Windows build and run, trial scenario, usability sheet, untested cases |
 | `docs/Requirements_Traceability.md` | Requirement → function → test → actual result |
 | `docs/Arabic_Code_Guide.md` | (Arabic) step-by-step learning guide, possible instructor questions, exercises |
 | `docs/Report_Draft_Sections.md` | Draft text for the report sections + references to verify |

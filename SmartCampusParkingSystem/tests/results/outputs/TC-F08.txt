@@ -93,7 +93,7 @@ Enter your choice:
   Selected Floor       : 03
   Parking Type         : Standard
   Entry Date           : 13/12/2026
-  Entry Time           : 11:15
+  Entry Time           : 11:35
 
   Status               : Pending
 
@@ -219,7 +219,7 @@ Enter your choice:
   Selected Floor       : 03
   Parking Type         : Standard
   Entry Date           : 13/12/2026
-  Entry Time           : 11:15
+  Entry Time           : 11:35
 
   Status               : Pending
 
@@ -345,7 +345,7 @@ Enter your choice:
   Selected Floor       : 04
   Parking Type         : Standard
   Entry Date           : 13/12/2026
-  Entry Time           : 11:15
+  Entry Time           : 11:35
 
   Status               : Pending
 

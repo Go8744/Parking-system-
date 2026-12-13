@@ -112,7 +112,7 @@ Enter your choice:
   Selected Floor       : 01
   Parking Type         : Standard
   Entry Date           : 13/12/2026
-  Entry Time           : 11:15
+  Entry Time           : 11:35
 
   Status               : Pending
 

@@ -109,7 +109,7 @@
 | Variables / Data Types | `int` و`bool` و`double` و`string` في كل الدوال، مثل `CapacityInfo` و`calculatePercentage` |
 | Expressions / Arithmetic | `total - parked - pending`، `part * 100.0 / total`، `row * 10 + column` |
 | If / Else | كل دوال التحقق، مثل `validateParkingConfirmation` و`getFloorStatusForStudent` |
-| Switch | كل القوائم: `runStudentSession` و`manageVehiclesMenu` و`runMaintenanceMode` و`chooseFloorAndType` |
+| Switch | كل القوائم: `runStudentSession` و`vehicleRecordsMenu` و`runMaintenanceMode` و`chooseFloorAndType` |
 | For loops | البحث الخطي، `initializeDefaultSpaces` (حلقتان متداخلتان)، الخريطة |
 | While loops | حلقات القوائم، `readInteger`، تحميل الملفات `while (getline(...))` |
 | Functions / Parameters / Return values | أكثر من 100 دالة. التمرير بالقيمة وبالمرجع (`int& floorNumber`). قيم مرجعة: `bool` و`int` (index أو -1) و`string` (رسالة خطأ) و`CapacityInfo` |

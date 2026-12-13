@@ -61,6 +61,8 @@ static string getMapCode(const SystemData& data, string parkingID, bool hasPermi
     {
         if (!hasPermit)
             return "DX";
+        // المعامل الشرطي (شرط ? قيمة1 : قيمة2) اختصار لـ if/else يرجع قيمة:
+        // إذا كان الموقف متاحًا نرجع "DA"، وإلا نرجع "DO".
         return space.isAvailable ? "DA" : "DO";
     }
     return space.isAvailable ? "SA" : "SO";

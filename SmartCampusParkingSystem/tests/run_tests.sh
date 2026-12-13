@@ -475,7 +475,7 @@ MODE="normal"
 
 not_tested TC-NT01 "Student changes own permit" "There is no menu path or input that edits students.txt (by design). TC-A01 checks the file is unchanged after a session."
 not_tested TC-NT02 "Statistics with 0 parking spaces (UI)" "Reaching 0 spaces needs 250 manual deletions; division by zero is covered by unit test 'Percentage with total 0 returns 0'."
-not_tested TC-NT03 "Windows build and console" "Tests ran on Linux (g++). The program uses only standard C++; build steps for Windows are in README.md and must be run by the team."
+not_tested TC-NT03 "Windows build and console" "Tests ran on Linux (g++). The code also compiled for Windows with MinGW-w64 g++ 13 (C++11/C++17, no warnings), but the .exe was not run on Windows. Steps: docs/Windows_Trial_Guide_AR.md; must be run by the team."
 
 # =====================================================================
 echo ""

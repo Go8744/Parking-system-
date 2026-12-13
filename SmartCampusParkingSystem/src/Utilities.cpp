@@ -173,6 +173,10 @@ bool readYesNo(string prompt)
 // (يوم، شهر، سنة، ساعة، دقيقة) حسب توقيت الجهاز.
 // ملاحظة: tm_mon يبدأ من 0 (يناير = 0) لذلك نضيف 1، و tm_year يُعدّ من 1900.
 // ---------------------------------------------------------------------
+// localtime ترجع مؤشرًا (tm*) إلى هيكل جاهز من المكتبة القياسية، لذلك نقرأ
+// حقوله بالسهم -> بدل النقطة. هذا هو الموضع الوحيد الذي نتعامل فيه مع مؤشر،
+// ولا نحتاج إلى حجز أو تحرير ذاكرة بأنفسنا.
+// getCurrentDate: ترجع التاريخ بصيغة DD/MM/YYYY.
 string getCurrentDate()
 {
     time_t now = time(0);
@@ -181,6 +185,7 @@ string getCurrentDate()
            to_string(local->tm_year + 1900);
 }
 
+// getCurrentTime: ترجع الوقت بصيغة HH:MM (24 ساعة).
 string getCurrentTime()
 {
     time_t now = time(0);
@@ -188,6 +193,7 @@ string getCurrentTime()
     return twoDigits(local->tm_hour) + ":" + twoDigits(local->tm_min);
 }
 
+// getCurrentDateTime: تجمع التاريخ والوقت في نص واحد، ويُستخدم لوقت التأكيد والتحرير.
 string getCurrentDateTime()
 {
     return getCurrentDate() + " " + getCurrentTime();
@@ -236,6 +242,8 @@ void printField(string label, string value)
     cout << "  " << left << setw(21) << label << ": " << value << "\n";
 }
 
+// رسائل موحدة: [OK] نجاح، [X] خطأ، [!] تحذير، [i] معلومة.
+// توحيد البادئة يجعل الطالب يميز نوع الرسالة بسرعة.
 void printSuccess(string message) { cout << "[OK] " << message << "\n"; }
 void printError(string message)   { cout << "[X] "  << message << "\n"; }
 void printWarning(string message) { cout << "[!] "  << message << "\n"; }

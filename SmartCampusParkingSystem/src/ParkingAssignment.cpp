@@ -611,6 +611,7 @@ void openGate()
     cout << "\n";
 }
 
+// تعرض أن البوابة مغلقة عند رفض الدخول (لا سعة، أو فشل الحفظ، أو خطأ في البيانات).
 void closeGate()
 {
     printCentered("Access Gate: CLOSED");
