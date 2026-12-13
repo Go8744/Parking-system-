@@ -93,7 +93,7 @@ Enter your choice:
   Selected Floor       : 01
   Parking Type         : Standard
   Entry Date           : 13/12/2026
-  Entry Time           : 10:15
+  Entry Time           : 10:26
 
   Status               : Pending
 
@@ -254,7 +254,7 @@ Enter your choice:
   Selected Floor       : 01
   Parking Type         : Standard
   Entry Date           : 13/12/2026
-  Entry Time           : 10:15
+  Entry Time           : 10:26
 
   Status               : Pending
 
@@ -374,7 +374,7 @@ Enter your choice:
   Selected Floor       : 01
   Parking Type         : Standard
   Entry Date           : 13/12/2026
-  Entry Time           : 10:15
+  Entry Time           : 10:26
 
   Status               : Pending
 
@@ -462,7 +462,7 @@ Enter your choice:
   Floor                : 01
   Parking Type         : Standard
   Parking              : B01-F01-P03
-  Entry                : 13/12/2026 10:15
+  Entry                : 13/12/2026 10:26
   Status               : Parked
 Confirm departure and release this parking space? (Y/N): 
 ============================================================
@@ -731,9 +731,9 @@ Enter your choice:
 Select filter: 
  ID   Student    Plate      Fl  Type       Parking      Entry            Status
  --------------------------------------------------------------------------------
- 1    224000001  ABC1234    01  Standard   B01-F01-P07  13/12/2026 10:15 Parked
- 2    224000003  XYZ999     01  Standard   -            13/12/2026 10:15 Pending
- 3    224000006  OLD777     01  Standard   B01-F01-P03  13/12/2026 10:15 Released
+ 1    224000001  ABC1234    01  Standard   B01-F01-P07  13/12/2026 10:26 Parked
+ 2    224000003  XYZ999     01  Standard   -            13/12/2026 10:26 Pending
+ 3    224000006  OLD777     01  Standard   B01-F01-P03  13/12/2026 10:26 Released
  --------------------------------------------------------------------------------
   Records shown: 3 of 3
 

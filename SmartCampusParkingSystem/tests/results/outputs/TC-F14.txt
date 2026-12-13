@@ -93,7 +93,7 @@ Enter your choice: Enter floor number (1-5):
   Selected Floor       : 04
   Parking Type         : Accessible
   Entry Date           : 13/12/2026
-  Entry Time           : 10:15
+  Entry Time           : 10:26
 
   Status               : Pending
 

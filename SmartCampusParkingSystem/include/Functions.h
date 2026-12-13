@@ -162,7 +162,6 @@ void loadParkingAssignments(SystemData& data);
 bool saveVehicles(const SystemData& data);
 bool saveParkingSpaces(const SystemData& data);
 bool saveParkingAssignments(const SystemData& data);
-bool saveAllData(const SystemData& data);
 
 int  synchronizeAvailability(SystemData& data);
 int  checkDataConsistency(const SystemData& data, bool showDetails);

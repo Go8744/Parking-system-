@@ -1,6 +1,6 @@
 # Test Results — Smart Campus Parking System
 
-> Generated automatically by `tests/run_tests.sh` on 13/12/2026 10:15 (Linux, g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0).
+> Generated automatically by `tests/run_tests.sh` on 13/12/2026 10:26 (Linux, g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0).
 > Every **Actual Output** below was produced by running the real program; nothing was written by hand.
 > Full console output of each case: `tests/results/outputs/<ID>.txt`.
 
